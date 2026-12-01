@@ -1,0 +1,6 @@
+{
+  "name": "StartBiz",
+  "description": "StartBiz: Da ideia ao negócio. Plataforma completa para transformar ideias em empresas com identidade visual, finanças e plano de negócios.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

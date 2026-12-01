@@ -1,0 +1,141 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    /* 60-30-10 Neutral Light System (Linear / Stripe / Notion) */
+    --sb-bg-canvas: #FAFAFA;
+    --sb-bg-surface: #FFFFFF;
+    --sb-bg-subtle: #F4F4F5;
+    --sb-bg-hover: #F4F4F5;
+
+    --sb-border: #E4E4E7;
+    --sb-border-strong: #D4D4D8;
+
+    --sb-text-primary: #09090B;
+    --sb-text-secondary: #52525B;
+    --sb-text-muted: #71717A;
+
+    /* Single Primary Accent */
+    --sb-accent: #047857;
+    --sb-accent-hover: #065F46;
+    --sb-accent-foreground: #FFFFFF;
+    --sb-accent-soft: #ECFDF5;
+    --sb-accent-soft-text: #065F46;
+
+    /* Semantic Status Only */
+    --sb-success: #16A34A;
+    --sb-warning: #D97706;
+    --sb-danger: #DC2626;
+  }
+
+  .dark {
+    /* 60-30-10 Deep Graphite Dark System */
+    --sb-bg-canvas: #09090B;
+    --sb-bg-surface: #111113;
+    --sb-bg-subtle: #18181B;
+    --sb-bg-hover: #1E1E22;
+
+    --sb-border: #27272A;
+    --sb-border-strong: #3F3F46;
+
+    --sb-text-primary: #FAFAFA;
+    --sb-text-secondary: #A1A1AA;
+    --sb-text-muted: #71717A;
+
+    /* Single Primary Accent */
+    --sb-accent: #10B981;
+    --sb-accent-hover: #34D399;
+    --sb-accent-foreground: #032217;
+    --sb-accent-soft: rgba(16, 185, 129, 0.12);
+    --sb-accent-soft-text: #34D399;
+
+    /* Semantic Status Only */
+    --sb-success: #22C55E;
+    --sb-warning: #F59E0B;
+    --sb-danger: #EF4444;
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--sb-bg-canvas);
+    color: var(--sb-text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  code,
+  kbd,
+  pre,
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--sb-accent);
+    outline-offset: 2px;
+  }
+
+  /* Subtle hairline scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--sb-border-strong) transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer utilities {
+  .sb-surface {
+    background-color: var(--sb-bg-surface);
+    border: 1px solid var(--sb-border);
+  }
+
+  .sb-subtle {
+    background-color: var(--sb-bg-subtle);
+    border: 1px solid var(--sb-border);
+  }
+
+  .sb-divider {
+    border-color: var(--sb-border);
+  }
+}
+
+@media print {
+  @page {
+    margin: 1.5cm;
+    size: A4 portrait;
+  }
+
+  body {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  header, footer, button, .print\:hidden {
+    display: none !important;
+  }
+}
