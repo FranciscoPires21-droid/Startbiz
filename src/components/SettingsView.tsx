@@ -39,6 +39,7 @@ import { computeCompanyProgress } from '../utils/progressEngine';
 import { ConfirmDialog } from './ConfirmDialog';
 import { Button, Card } from './ui';
 import { useIsMobileViewport } from '../hooks/useIsMobileViewport';
+import { formatAccountHandle } from '../utils/authClient';
 
 interface ExportBackupResult {
   ok: boolean;
@@ -219,7 +220,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
             <div className="min-w-0">
               <h2 className="text-sm font-bold text-zinc-950 dark:text-zinc-50 truncate">
-                {authUser ? `Conta ativa: @${authUser.username}` : 'Conta & Sessão StartBiz'}
+                {authUser ? `Conta ativa: ${formatAccountHandle(authUser.username)}` : 'Conta & Sessão StartBiz'}
               </h2>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
                 {authUser ? 'Sessão automática guardada' : 'Modo visitante'}

@@ -18,7 +18,7 @@ const authService = new AccountAuthService();
 // Sliding-window IP rate limiter with periodic cleanup
 const authAttempts = new Map<string, { count: number; resetAt: number }>();
 const RATE_WINDOW_MS = 15 * 60 * 1000;
-const RATE_LIMIT_MAX = 60;
+const RATE_LIMIT_MAX = 120;
 
 function checkAuthRateLimit(req: Request, res: Response, next: NextFunction): void {
   const ip = req.ip || req.socket.remoteAddress || 'unknown';

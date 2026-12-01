@@ -49,19 +49,27 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     e.preventDefault();
     setErrorMsg(null);
 
-    const trimmedUser = username.trim();
+    const trimmedUser = username.trim().replace(/\s+/g, ' ');
     if (trimmedUser.length < 3) {
-      setErrorMsg('O nome de utilizador deve ter pelo menos 3 caracteres.');
+      setErrorMsg('Indica pelo menos 3 caracteres no nome de utilizador ou e-mail.');
       return;
     }
-    if (!/^[a-zA-Z0-9._-]+$/.test(trimmedUser)) {
+    if (trimmedUser.length > 64) {
+      setErrorMsg('O nome de utilizador ou e-mail não pode exceder 64 caracteres.');
+      return;
+    }
+    if (!/^[\p{L}\p{N}._@+\- ]+$/u.test(trimmedUser)) {
       setErrorMsg(
-        'Usa apenas letras, números, pontos, hífen (-) ou underscore (_) no nome de utilizador.'
+        'Usa apenas letras, números, espaços ou os símbolos . _ - + @.'
       );
       return;
     }
     if (password.length < 4) {
       setErrorMsg('A palavra-passe deve ter pelo menos 4 caracteres.');
+      return;
+    }
+    if (password.length > 128) {
+      setErrorMsg('A palavra-passe não pode exceder 128 caracteres.');
       return;
     }
 
@@ -78,6 +86,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               : 'Não foi possível criar a conta.')
         );
       }
+    } catch {
+      setErrorMsg(
+        isLogin
+          ? 'Não foi possível iniciar sessão. Tenta novamente.'
+          : 'Não foi possível criar a conta. Tenta novamente.'
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -118,15 +132,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           ]}
         />
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <div className="space-y-1">
             <h2 className="text-lg font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
               {isLogin ? 'Bem-vindo de volta' : 'Cria a tua conta do zero'}
             </h2>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
               {isLogin
-                ? 'Entra com o teu nome de utilizador e palavra-passe para retomares exatamente onde ficaste.'
-                : 'Escolhe um nome de utilizador e palavra-passe. A tua nova conta começa do zero, pronta para lançar o teu negócio.'}
+                ? 'Entra com o teu nome de utilizador ou e-mail e palavra-passe para retomares exatamente onde ficaste.'
+                : 'Usa um nome de utilizador, o teu nome ou e-mail e escolhe uma palavra-passe para guardar o teu negócio.'}
             </p>
           </div>
 
@@ -144,15 +158,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <Input
               id="auth-username-input"
               data-testid="auth-username-input"
-              label="Nome de utilizador"
+              label="Nome de utilizador ou e-mail"
               type="text"
               autoComplete="username"
-              required
-              minLength={3}
-              maxLength={32}
+              maxLength={64}
               value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="ex: francisco.pires"
+              onChange={(e) => {
+                setUsername(e.target.value);
+                if (errorMsg) setErrorMsg(null);
+              }}
+              placeholder="ex: francisco.pires ou email@exemplo.com"
+              hint={
+                isLogin
+                  ? undefined
+                  : 'Aceita letras (com ou sem acento), números, espaços ou e-mail.'
+              }
               leftIcon={<User className="w-4 h-4" />}
             />
 
@@ -162,11 +182,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               label="Palavra-passe"
               type={showPassword ? 'text' : 'password'}
               autoComplete={isLogin ? 'current-password' : 'new-password'}
-              required
-              minLength={4}
               maxLength={128}
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (errorMsg) setErrorMsg(null);
+              }}
               placeholder="Mínimo 4 caracteres"
               leftIcon={<Lock className="w-4 h-4" />}
               rightAdornment={

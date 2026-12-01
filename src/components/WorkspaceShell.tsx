@@ -41,6 +41,7 @@ import { t } from '../i18n/translations';
 import { useIsMobileViewport } from '../hooks/useIsMobileViewport';
 import { StartBizLogo } from './StartBizLogo';
 import { DynamicIcon } from './DynamicIcon';
+import { formatAccountHandle } from '../utils/authClient';
 
 export type WorkspaceViewId =
   | 'calendar_builder'
@@ -422,7 +423,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                   </span>
                   <div className="min-w-0">
                     <p className="text-xs font-semibold text-zinc-100 truncate">
-                      @{authUser.username}
+                      {formatAccountHandle(authUser.username)}
                     </p>
                     <p className="text-[10px] text-zinc-400 truncate">
                       Sessão guardada
@@ -747,7 +748,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                         className="w-full min-h-[44px] px-3 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-500/10 flex items-center gap-2.5 text-left text-xs font-semibold text-rose-600 dark:text-rose-400 cursor-pointer"
                       >
                         <LogOut className="w-4 h-4 shrink-0" />
-                        <span>Terminar sessão (@{authUser.username})</span>
+                        <span>Terminar sessão ({formatAccountHandle(authUser.username)})</span>
                       </button>
                     ) : (
                       onOpenAuth && (
@@ -865,7 +866,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                         type="button"
                         data-testid="btn-header-logout-workspace"
                         onClick={onLogout}
-                        title={`Terminar sessão (@${authUser.username})`}
+                        title={`Terminar sessão (${formatAccountHandle(authUser.username)})`}
                         aria-label="Terminar sessão"
                         className="h-9 px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] hover:border-rose-400 text-zinc-600 dark:text-zinc-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
                       >

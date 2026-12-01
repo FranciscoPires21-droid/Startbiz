@@ -47,15 +47,28 @@ describe('AccountAuthService (username + password + state persistence)', () => {
     }
   });
 
-  it('validates username format and minimum password length', async () => {
+  it('validates username/email format, supports accents and spaces, and enforces minimum password length', async () => {
     const shortUser = await service.register('ab', '1234');
     expect(shortUser.ok).toBe(false);
 
-    const invalidChars = await service.register('user@email.com', '1234');
+    const invalidChars = await service.register('user<script>', '1234');
     expect(invalidChars.ok).toBe(false);
 
     const shortPass = await service.register('valid_user', '123');
     expect(shortPass.ok).toBe(false);
+
+    const emailReg = await service.register('FranciscoPires.21@hotmail.com', 'pass1234');
+    expect(emailReg.ok).toBe(true);
+    const emailLogin = service.login('franciscopires.21@hotmail.com', 'pass1234');
+    expect(emailLogin.ok).toBe(true);
+
+    const accentedReg = await service.register('João   Silva', 'pass1234');
+    expect(accentedReg.ok).toBe(true);
+    if (accentedReg.ok) {
+      expect(accentedReg.user.username).toBe('João Silva');
+    }
+    const accentedLogin = service.login('joão silva', 'pass1234');
+    expect(accentedLogin.ok).toBe(true);
   });
 
   it('saves and restores exact workspace, BizCoins, and lastView across sessions independently per account', async () => {

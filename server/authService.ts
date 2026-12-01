@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 export interface StoredAuthUser {
@@ -44,7 +45,7 @@ function isPlainRecord(val: unknown): val is Record<string, unknown> {
 }
 
 export function normalizeUsernameKey(username: string): string {
-  return username.trim().toLowerCase();
+  return username.trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
 export function validateUsername(username: unknown): {
@@ -53,20 +54,20 @@ export function validateUsername(username: unknown): {
   error?: string;
 } {
   if (typeof username !== 'string') {
-    return { ok: false, error: 'Indica um nome de utilizador válido.' };
+    return { ok: false, error: 'Indica um nome de utilizador ou e-mail válido.' };
   }
-  const clean = username.trim();
-  if (clean.length < 3 || clean.length > 32) {
+  const clean = username.trim().replace(/\s+/g, ' ');
+  if (clean.length < 3 || clean.length > 64) {
     return {
       ok: false,
-      error: 'O nome de utilizador deve ter entre 3 e 32 caracteres.',
+      error: 'O nome de utilizador ou e-mail deve ter entre 3 e 64 caracteres.',
     };
   }
-  if (!/^[a-zA-Z0-9._-]+$/.test(clean)) {
+  if (!/^[\p{L}\p{N}._@+\- ]+$/u.test(clean)) {
     return {
       ok: false,
       error:
-        'Usa apenas letras, números, pontos, hífen (-) ou underscore (_).',
+        'Usa apenas letras, números, espaços ou os símbolos . _ - + @.',
     };
   }
   return { ok: true, clean };
@@ -209,9 +210,23 @@ export class AccountAuthService {
   private writeQueue: Promise<void>;
 
   constructor(storageDir?: string, sessionSecret?: string) {
-    const resolvedDir = path.resolve(
-      storageDir || path.join(process.cwd(), '.startbiz-data')
-    );
+    const resolveWritableStorageDir = (): string => {
+      if (storageDir) {
+        return path.resolve(storageDir);
+      }
+      const primaryDir = path.resolve(path.join(process.cwd(), '.startbiz-data'));
+      try {
+        if (!fs.existsSync(primaryDir)) {
+          fs.mkdirSync(primaryDir, { recursive: true, mode: 0o700 });
+        }
+        fs.accessSync(primaryDir, fs.constants.W_OK);
+        return primaryDir;
+      } catch {
+        return path.resolve(path.join(os.tmpdir(), 'startbiz-data'));
+      }
+    };
+
+    const resolvedDir = resolveWritableStorageDir();
     const resolvedFile = path.resolve(resolvedDir, 'accounts.json');
     const resolvedBackup = path.resolve(resolvedDir, 'accounts.json.bak');
     const resolvedSecret = path.resolve(resolvedDir, '.session-secret');

@@ -17,7 +17,16 @@ export interface SaveSnapshotResponse {
   error?: string;
 }
 
-const DEFAULT_TIMEOUT_MS = 12000;
+const DEFAULT_TIMEOUT_MS = 20000;
+
+export function formatAccountHandle(username: string): string {
+  const clean = username.trim();
+  if (!clean) return '';
+  if (clean.includes('@') || clean.includes(' ')) {
+    return clean;
+  }
+  return `@${clean}`;
+}
 
 async function fetchWithTimeout(
   url: string,
@@ -54,10 +63,14 @@ export async function registerAccount(
       error?: string;
     };
     if (!res.ok || !data.token || !data.user) {
+      const fallbackError =
+        res.status >= 500 || res.status === 404
+          ? 'O servidor de contas não respondeu corretamente. Tenta novamente dentro de instantes.'
+          : 'Não foi possível criar a conta. Verifica os dados e tenta novamente.';
       return {
         ok: false,
         status: res.status,
-        error: data.error || 'Não foi possível criar a conta.',
+        error: data.error || fallbackError,
       };
     }
     return {
@@ -67,10 +80,13 @@ export async function registerAccount(
       user: data.user,
       state: data.state || initialState,
     };
-  } catch {
+  } catch (err) {
+    const isTimeout = err instanceof DOMException && err.name === 'AbortError';
     return {
       ok: false,
-      error: 'Erro de ligação ao servidor. Tenta novamente.',
+      error: isTimeout
+        ? 'O pedido demorou demasiado tempo. Tenta novamente.'
+        : 'Erro de ligação ao servidor. Tenta novamente.',
     };
   }
 }
@@ -92,10 +108,14 @@ export async function loginAccount(
       error?: string;
     };
     if (!res.ok || !data.token || !data.user) {
+      const fallbackError =
+        res.status >= 500 || res.status === 404
+          ? 'O servidor de contas não respondeu corretamente. Tenta novamente dentro de instantes.'
+          : 'Nome de utilizador ou palavra-passe incorretos.';
       return {
         ok: false,
         status: res.status,
-        error: data.error || 'Nome de utilizador ou palavra-passe incorretos.',
+        error: data.error || fallbackError,
       };
     }
     return {
@@ -105,10 +125,13 @@ export async function loginAccount(
       user: data.user,
       state: data.state ?? null,
     };
-  } catch {
+  } catch (err) {
+    const isTimeout = err instanceof DOMException && err.name === 'AbortError';
     return {
       ok: false,
-      error: 'Erro de ligação ao servidor. Tenta novamente.',
+      error: isTimeout
+        ? 'O pedido demorou demasiado tempo. Tenta novamente.'
+        : 'Erro de ligação ao servidor. Tenta novamente.',
     };
   }
 }

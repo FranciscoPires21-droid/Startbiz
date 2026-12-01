@@ -35,6 +35,7 @@ import { StartBizLogo } from './StartBizLogo';
 import { t } from '../i18n/translations';
 import { InstantStartPanel } from './InstantStartPanel';
 import { InstantCompanyPreview } from '../utils/instantStarter';
+import { formatAccountHandle } from '../utils/authClient';
 
 interface LandingPageProps {
   profile: CompanyProfile;
@@ -204,7 +205,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <>
                 <span className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/[0.06] border border-white/15 text-xs font-bold text-[#3EE984] whitespace-nowrap shrink-0">
                   <User className="w-3.5 h-3.5" />
-                  <span>@{authUser.username}</span>
+                  <span>{formatAccountHandle(authUser.username)}</span>
                 </span>
                 <button
                   type="button"
@@ -288,7 +289,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     }}
                     className="w-full px-4 py-2.5 rounded-full bg-[#3EE984] text-[#07130C] text-sm font-bold text-center cursor-pointer"
                   >
-                    Retomar (@{authUser.username})
+                    Retomar ({formatAccountHandle(authUser.username)})
                   </button>
                   {onLogout && (
                     <button
@@ -519,7 +520,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   onClick={onContinueExisting || onStartNewBusiness}
                   className="min-h-[52px] w-full sm:w-auto justify-center px-7 py-3.5 rounded-full bg-[#3EE984] hover:bg-[#32d976] active:scale-[0.99] text-[#07130C] font-extrabold text-base shadow-[0_12px_32px_rgba(62,233,132,0.28)] transition-all duration-150 inline-flex items-center gap-2.5 cursor-pointer group whitespace-nowrap shrink-0"
                 >
-                  <span>Retomar Sessão (@{authUser.username})</span>
+                  <span>Retomar Sessão ({formatAccountHandle(authUser.username)})</span>
                   <ArrowRight className="w-5 h-5 stroke-[2.5] group-hover:translate-x-1 transition-transform shrink-0" />
                 </button>
               ) : (

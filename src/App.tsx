@@ -57,6 +57,7 @@ import {
   buildCompanyFromInstantPreview,
   InstantCompanyPreview,
 } from './utils/instantStarter';
+import { formatAccountHandle } from './utils/authClient';
 
 const WorkspaceShell = lazy(() =>
   import('./components/WorkspaceShell').then((m) => ({
@@ -497,7 +498,7 @@ export default function App() {
     setAuthModalOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     showToast(
-      `Conta criada: @${res.user.username}`,
+      `Conta criada: ${formatAccountHandle(res.user.username)}`,
       'Tudo pronto a partir do 0. Configura o teu calendário para começar.',
       'ok'
     );
@@ -547,7 +548,7 @@ export default function App() {
     setAuthModalOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     showToast(
-      `Sessão iniciada: @${res.user.username}`,
+      `Sessão iniciada: ${formatAccountHandle(res.user.username)}`,
       'Regressaste exatamente onde estavas.',
       'ok'
     );
