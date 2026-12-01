@@ -236,7 +236,7 @@ export const MarketingHub: React.FC<MarketingHubProps> = ({
   const isExtraSelected = extraCategories.some((c) => c.id === activeCategory);
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-4 py-6 space-y-5">
+    <div className="w-full max-w-6xl mx-auto px-4 py-6 space-y-5 overflow-x-hidden">
       <MicroWinStrip
         profile={profile}
         currentView="marketing"
@@ -301,7 +301,7 @@ export const MarketingHub: React.FC<MarketingHubProps> = ({
             <button
               type="button"
               onClick={handleApplyOneClickPreset}
-              className="min-h-[38px] px-3.5 py-2 rounded-xl bg-[#047857] hover:bg-[#065F46] dark:bg-[#10B981] dark:hover:bg-[#34D399] text-white dark:text-[#032217] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors duration-150"
+              className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-xl bg-[#047857] hover:bg-[#065F46] dark:bg-[#10B981] dark:hover:bg-[#34D399] text-white dark:text-[#032217] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors duration-150"
             >
               {copiedKey === 'preset-applied' ? (
                 <>
@@ -327,7 +327,7 @@ export const MarketingHub: React.FC<MarketingHubProps> = ({
               key={cat.id}
               type="button"
               onClick={() => setActiveCategory(cat.id)}
-              className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-colors duration-150 cursor-pointer ${
+              className={`min-h-[44px] sm:min-h-[40px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                 activeCategory === cat.id
                   ? 'bg-[#047857] dark:bg-[#10B981] text-white dark:text-[#032217]'
                   : 'bg-white dark:bg-[#111113] hover:bg-zinc-100 dark:hover:bg-[#18181B] text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800'
@@ -340,7 +340,7 @@ export const MarketingHub: React.FC<MarketingHubProps> = ({
           <button
             type="button"
             onClick={() => setShowMoreChannels((prev) => !prev)}
-            className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer border transition-colors duration-150 ${
+            className={`min-h-[44px] sm:min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer border transition-colors duration-150 ${
               isExtraSelected || showMoreChannels
                 ? 'bg-zinc-900 dark:bg-zinc-800 text-white border-zinc-900 dark:border-zinc-700'
                 : 'bg-zinc-50 dark:bg-[#18181B] text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300'

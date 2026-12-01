@@ -316,7 +316,7 @@ export const FinancialCalculator: React.FC<FinancialCalculatorProps> = ({
   );
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-4 py-6 space-y-5">
+    <div className="w-full max-w-6xl mx-auto px-4 py-6 space-y-5 overflow-x-hidden">
       <MicroWinStrip
         profile={profile}
         currentView="finances"

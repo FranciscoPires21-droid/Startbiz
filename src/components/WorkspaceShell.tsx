@@ -3,6 +3,7 @@ import {
   Activity,
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   Calendar,
   ChevronDown,
   Coins,
@@ -13,7 +14,8 @@ import {
   LogIn,
   LogOut,
   Moon,
-  PlusCircle,
+  MoreHorizontal,
+  MoreVertical,
   Rocket,
   Search,
   Settings,
@@ -22,6 +24,7 @@ import {
   Sun,
   TrendingUp,
   User,
+  X,
 } from 'lucide-react';
 import {
   AppLanguage,
@@ -35,6 +38,7 @@ import {
 import { CALENDAR_TASK_BLOCKS } from '../data/calendarTasks';
 import { KIDS_TOOL_GUIDES } from '../data/kidsModeContent';
 import { t } from '../i18n/translations';
+import { useIsMobileViewport } from '../hooks/useIsMobileViewport';
 import { StartBizLogo } from './StartBizLogo';
 import { DynamicIcon } from './DynamicIcon';
 
@@ -108,15 +112,17 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
   children,
 }) => {
   const strings = t(language);
-  const isMobile = deviceMode === 'mobile';
+  const isMobile = useIsMobileViewport(deviceMode);
   const isKidsMode = experienceMode === 'kids';
   const kidsToolGuide = isToolView
     ? KIDS_TOOL_GUIDES[currentView as CalendarTargetView]
     : undefined;
   const [searchQuery, setSearchQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const mobileMoreRef = useRef<HTMLDivElement | null>(null);
 
   const canLeaveBuilder = Boolean(activeProfile.isCalendarCompleted);
 
@@ -128,6 +134,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
         setSearchOpen(true);
       } else if (e.key === 'Escape') {
         setSearchOpen(false);
+        setMobileMoreOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -142,12 +149,20 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
       ) {
         setSearchOpen(false);
       }
+      if (
+        mobileMoreRef.current &&
+        !mobileMoreRef.current.contains(e.target as Node) &&
+        !(e.target as HTMLElement | null)?.closest('[data-testid="mobile-nav-tab-more"]')
+      ) {
+        setMobileMoreOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   const handleSafeNavigate = (target: WorkspaceViewId) => {
+    setMobileMoreOpen(false);
     const requiresCompletedCalendar =
       target === 'home' || target === 'progress' || target === 'history';
     if (!canLeaveBuilder && requiresCompletedCalendar) {
@@ -204,18 +219,22 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
   ];
 
   const mobileNavTabs: {
-    id: 'home' | 'academy' | 'progress' | 'store' | 'history' | 'tips' | 'settings';
+    id: 'home' | 'calendar_builder' | 'progress' | 'academy';
     label: string;
     icon: React.ComponentType<{ className?: string }>;
   }[] = [
-    { id: 'home', label: 'Menu', icon: Home },
-    { id: 'academy', label: 'Aulas', icon: GraduationCap },
+    { id: 'home', label: 'Início', icon: Home },
+    { id: 'calendar_builder', label: 'Calendário', icon: Calendar },
     { id: 'progress', label: strings.navProgress, icon: TrendingUp },
-    { id: 'store', label: 'Loja', icon: ShoppingBag },
-    { id: 'history', label: strings.navHistory, icon: Activity },
-    { id: 'tips', label: strings.navTips, icon: Lightbulb },
-    { id: 'settings', label: strings.navSettings, icon: Settings },
+    { id: 'academy', label: 'Aulas', icon: GraduationCap },
   ];
+
+  const isSecondaryMoreView =
+    currentView === 'store' ||
+    currentView === 'history' ||
+    currentView === 'tips' ||
+    currentView === 'tutorial' ||
+    currentView === 'settings';
 
   const quickSearchItems = useMemo(() => {
     const toolItems = CALENDAR_TASK_BLOCKS.map((blk) => ({
@@ -303,7 +322,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
   const companyInitials = getCompanyInitials(activeProfile.name || 'StartBiz');
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#09090B] text-zinc-950 dark:text-zinc-50 flex transition-colors">
+    <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#09090B] text-zinc-950 dark:text-zinc-50 flex overflow-x-hidden transition-colors">
       {/* Desktop Left Graphite Sidebar (60-30-10 Neutrals + Single Emerald Accent) */}
       {!isMobile && (
         <aside className="print:hidden hidden lg:flex flex-col justify-between w-[240px] shrink-0 sticky top-0 h-screen bg-[#111113] text-zinc-100 border-r border-zinc-800/90 select-none z-30">
@@ -443,28 +462,47 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
       {/* Main Content Shell */}
       <div className="flex-1 flex flex-col min-w-0 relative">
         {/* Top Bar */}
-        <header className="print:hidden sticky top-0 z-30 h-15 bg-white/90 dark:bg-[#09090B]/90 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800 flex items-center">
+        <header
+          className={`print:hidden sticky top-0 z-30 bg-white/95 dark:bg-[#09090B]/95 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800 flex items-center ${
+            isMobile ? 'h-13' : 'h-15'
+          }`}
+        >
           <div
-            className={`w-full mx-auto flex items-center justify-between gap-3 ${
-              isMobile ? 'max-w-md px-4' : 'max-w-[1440px] px-4 sm:px-6 lg:px-8'
+            className={`w-full mx-auto flex items-center justify-between ${
+              isMobile
+                ? 'max-w-md px-4 gap-2'
+                : 'max-w-[1440px] px-4 sm:px-6 lg:px-8 gap-3'
             }`}
           >
-            {/* Left: Mobile Logo / Tool Breadcrumb / Desktop Search */}
-            <div className="flex items-center gap-3 min-w-0 flex-1">
+            {/* Left: Mobile Logo (+ Back button when inside tool) / Desktop Search */}
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              {isMobile && isToolView && (
+                <button
+                  id="btn-back-to-home"
+                  type="button"
+                  onClick={() => handleSafeNavigate('home')}
+                  aria-label={strings.backToHome}
+                  title={strings.backToHome}
+                  className="min-h-[44px] min-w-[44px] rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#18181B] text-zinc-700 dark:text-zinc-200 flex items-center justify-center shrink-0 cursor-pointer transition-colors hover:border-[#047857] dark:hover:border-[#10B981]"
+                >
+                  <ArrowLeft className="w-4 h-4 shrink-0" />
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={() =>
                   canLeaveBuilder ? onNavigate('home') : onOpenLanding()
                 }
                 className={`${
-                  isMobile ? 'flex' : 'flex lg:hidden'
+                  isMobile ? 'flex min-h-[44px]' : 'flex lg:hidden'
                 } items-center cursor-pointer shrink-0`}
                 title={strings.navHome}
               >
                 <StartBizLogo size="sm" theme="auto" showTagline={false} />
               </button>
 
-              {isToolView && activeTaskTitle ? (
+              {!isMobile && isToolView && activeTaskTitle ? (
                 <div className="flex items-center gap-2 min-w-0">
                   <button
                     type="button"
@@ -545,65 +583,250 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
             </div>
 
             {/* Right Controls */}
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                data-testid="btn-header-bizcoins"
-                onClick={() => onNavigate('store')}
-                className={`min-h-[36px] px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
-                  currentView === 'store'
-                    ? 'bg-amber-500 text-zinc-950 border-amber-500'
-                    : 'bg-white dark:bg-[#18181B] border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-100 hover:border-amber-400'
-                }`}
-                title="Abrir Loja StartBiz (BizCoins)"
-              >
-                <Coins className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                <span>{bizCoins}</span>
-                <span className="hidden sm:inline text-zinc-500 dark:text-zinc-400 font-medium">
-                  BizCoins
-                </span>
-              </button>
-
-              {onToggleExperienceMode && (
+            {isMobile ? (
+              <div ref={mobileMoreRef} className="relative flex items-center gap-2 shrink-0">
                 <button
                   type="button"
-                  data-testid="btn-shell-experience-mode"
-                  onClick={onToggleExperienceMode}
-                  className={`min-h-[36px] px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                    isKidsMode
-                      ? 'bg-[#047857] text-white border-[#047857] dark:bg-[#10B981] dark:text-[#032217] dark:border-[#10B981]'
-                      : 'bg-white dark:bg-[#18181B] border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 hover:border-zinc-300 dark:hover:border-zinc-700'
-                  }`}
-                  title={
-                    isKidsMode
-                      ? 'Versão Kids ativa (explicações simples e exemplos divertidos)'
-                      : 'Ativar Versão Kids'
-                  }
+                  data-testid="btn-mobile-company-switcher"
+                  onClick={onOpenCompanySwitcher}
+                  className="min-h-[44px] max-w-[148px] pl-1.5 pr-2.5 py-1 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] hover:border-zinc-300 dark:hover:border-zinc-700 text-zinc-900 dark:text-zinc-100 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                  title="Trocar ou gerir empresa"
                 >
-                  <Sparkles
-                    className={`w-3.5 h-3.5 shrink-0 ${
-                      isKidsMode ? 'text-amber-300 dark:text-[#032217]' : 'text-[#047857] dark:text-[#10B981]'
-                    }`}
-                  />
-                  <span className="hidden sm:inline">
-                    {isKidsMode ? 'Versão Kids' : 'Modo Kids'}
+                  <span className="w-6 h-6 rounded-lg bg-[#047857] dark:bg-[#10B981] text-white dark:text-[#032217] font-bold text-[10px] flex items-center justify-center shrink-0">
+                    {companyInitials}
+                  </span>
+                  <span className="truncate">{activeCompanyDisplayName}</span>
+                  <ChevronDown className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="btn-mobile-more-menu"
+                  onClick={() => setMobileMoreOpen((prev) => !prev)}
+                  aria-label="Mais opções"
+                  aria-expanded={mobileMoreOpen}
+                  className={`min-h-[44px] min-w-[44px] rounded-xl border flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
+                    mobileMoreOpen
+                      ? 'bg-[#047857] dark:bg-[#10B981] text-white dark:text-[#032217] border-transparent'
+                      : 'bg-white dark:bg-[#18181B] border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 hover:border-zinc-300'
+                  }`}
+                >
+                  {mobileMoreOpen ? (
+                    <X className="w-5 h-5" />
+                  ) : (
+                    <MoreVertical className="w-5 h-5" />
+                  )}
+                </button>
+
+                {mobileMoreOpen && (
+                  <div
+                    data-testid="mobile-more-menu-panel"
+                    className="fixed right-4 top-14 w-68 max-w-[calc(100vw-32px)] max-h-[calc(100vh-88px)] overflow-y-auto rounded-2xl bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 shadow-[0_18px_40px_rgba(0,0,0,0.18)] p-2 z-50 space-y-1"
+                  >
+                    <div className="px-3 py-2 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-zinc-950 dark:text-zinc-50 truncate">
+                        {activeCompanyDisplayName}
+                      </span>
+                      <span className="text-xs font-bold text-amber-600 dark:text-amber-400 tabular-nums shrink-0">
+                        {bizCoins} BizCoins
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleSafeNavigate('store')}
+                      className="w-full min-h-[44px] px-3 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800/70 flex items-center justify-between gap-2.5 text-left text-xs font-semibold text-zinc-800 dark:text-zinc-100 cursor-pointer"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <ShoppingBag className="w-4 h-4 text-amber-500 shrink-0" />
+                        <span>Loja BizCoins</span>
+                      </span>
+                      <span className="text-[11px] text-zinc-400 tabular-nums">{bizCoins}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleSafeNavigate('history')}
+                      className="w-full min-h-[44px] px-3 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800/70 flex items-center gap-2.5 text-left text-xs font-semibold text-zinc-800 dark:text-zinc-100 cursor-pointer"
+                    >
+                      <Activity className="w-4 h-4 text-[#047857] dark:text-[#10B981] shrink-0" />
+                      <span>{strings.navHistory}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleSafeNavigate('tips')}
+                      className="w-full min-h-[44px] px-3 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800/70 flex items-center gap-2.5 text-left text-xs font-semibold text-zinc-800 dark:text-zinc-100 cursor-pointer"
+                    >
+                      <Lightbulb className="w-4 h-4 text-[#047857] dark:text-[#10B981] shrink-0" />
+                      <span>{strings.navTips}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleSafeNavigate('tutorial')}
+                      className="w-full min-h-[44px] px-3 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800/70 flex items-center gap-2.5 text-left text-xs font-semibold text-zinc-800 dark:text-zinc-100 cursor-pointer"
+                    >
+                      <BookOpen className="w-4 h-4 text-[#047857] dark:text-[#10B981] shrink-0" />
+                      <span>{strings.navTutorial}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleSafeNavigate('settings')}
+                      className="w-full min-h-[44px] px-3 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800/70 flex items-center gap-2.5 text-left text-xs font-semibold text-zinc-800 dark:text-zinc-100 cursor-pointer"
+                    >
+                      <Settings className="w-4 h-4 text-[#047857] dark:text-[#10B981] shrink-0" />
+                      <span>{strings.navSettings}</span>
+                    </button>
+
+                    <div className="my-1 border-t border-zinc-100 dark:border-zinc-800" />
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileMoreOpen(false);
+                        onOpenCompanySwitcher();
+                      }}
+                      className="w-full min-h-[44px] px-3 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800/70 flex items-center gap-2.5 text-left text-xs font-semibold text-zinc-800 dark:text-zinc-100 cursor-pointer"
+                    >
+                      <Rocket className="w-4 h-4 text-[#047857] dark:text-[#10B981] shrink-0" />
+                      <span>
+                        {companiesCount > 1
+                          ? `Gerir Empresas (${companiesCount})`
+                          : 'Gerir / Nova Empresa'}
+                      </span>
+                    </button>
+
+                    {onToggleExperienceMode && (
+                      <button
+                        type="button"
+                        data-testid="btn-shell-experience-mode"
+                        onClick={() => {
+                          setMobileMoreOpen(false);
+                          onToggleExperienceMode();
+                        }}
+                        className="w-full min-h-[44px] px-3 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800/70 flex items-center justify-between gap-2.5 text-left text-xs font-semibold text-zinc-800 dark:text-zinc-100 cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
+                          <span>Modo Kids</span>
+                        </span>
+                        <span className="text-[11px] font-bold text-[#047857] dark:text-[#10B981]">
+                          {isKidsMode ? 'Ativo' : 'Desativado'}
+                        </span>
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileMoreOpen(false);
+                        onToggleTheme();
+                      }}
+                      className="w-full min-h-[44px] px-3 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800/70 flex items-center gap-2.5 text-left text-xs font-semibold text-zinc-800 dark:text-zinc-100 cursor-pointer"
+                    >
+                      {theme === 'dark' ? (
+                        <Sun className="w-4 h-4 text-amber-400 shrink-0" />
+                      ) : (
+                        <Moon className="w-4 h-4 text-zinc-600 shrink-0" />
+                      )}
+                      <span>
+                        {theme === 'dark' ? strings.themeLight : strings.themeDark}
+                      </span>
+                    </button>
+
+                    {authUser && onLogout ? (
+                      <button
+                        type="button"
+                        data-testid="btn-header-logout-workspace"
+                        onClick={() => {
+                          setMobileMoreOpen(false);
+                          onLogout();
+                        }}
+                        className="w-full min-h-[44px] px-3 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-500/10 flex items-center gap-2.5 text-left text-xs font-semibold text-rose-600 dark:text-rose-400 cursor-pointer"
+                      >
+                        <LogOut className="w-4 h-4 shrink-0" />
+                        <span>Terminar sessão (@{authUser.username})</span>
+                      </button>
+                    ) : (
+                      onOpenAuth && (
+                        <button
+                          type="button"
+                          data-testid="btn-header-login-workspace"
+                          onClick={() => {
+                            setMobileMoreOpen(false);
+                            onOpenAuth('login');
+                          }}
+                          className="w-full min-h-[44px] px-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-500/10 flex items-center gap-2.5 text-left text-xs font-bold text-[#047857] dark:text-[#10B981] cursor-pointer"
+                        >
+                          <LogIn className="w-4 h-4 shrink-0" />
+                          <span>Iniciar Sessão / Criar Conta</span>
+                        </button>
+                      )
+                    )}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  data-testid="btn-header-bizcoins"
+                  onClick={() => onNavigate('store')}
+                  className={`min-h-[36px] px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
+                    currentView === 'store'
+                      ? 'bg-amber-500 text-zinc-950 border-amber-500'
+                      : 'bg-white dark:bg-[#18181B] border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-100 hover:border-amber-400'
+                  }`}
+                  title="Abrir Loja StartBiz (BizCoins)"
+                >
+                  <Coins className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                  <span>{bizCoins}</span>
+                  <span className="hidden sm:inline text-zinc-500 dark:text-zinc-400 font-medium">
+                    BizCoins
                   </span>
                 </button>
-              )}
 
-              {isToolView ? (
-                <button
-                  id="btn-back-to-home"
-                  type="button"
-                  onClick={() => handleSafeNavigate('home')}
-                  className="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[#047857] hover:bg-[#065F46] dark:bg-[#10B981] dark:hover:bg-[#34D399] text-white dark:text-[#032217] font-semibold text-xs flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
-                  <span>{strings.backToHome}</span>
-                </button>
-              ) : (
-                <>
-                  {!isMobile && (
+                {onToggleExperienceMode && (
+                  <button
+                    type="button"
+                    data-testid="btn-shell-experience-mode"
+                    onClick={onToggleExperienceMode}
+                    className={`min-h-[36px] px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                      isKidsMode
+                        ? 'bg-[#047857] text-white border-[#047857] dark:bg-[#10B981] dark:text-[#032217] dark:border-[#10B981]'
+                        : 'bg-white dark:bg-[#18181B] border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 hover:border-zinc-300 dark:hover:border-zinc-700'
+                    }`}
+                    title={
+                      isKidsMode
+                        ? 'Versão Kids ativa (explicações simples e exemplos divertidos)'
+                        : 'Ativar Versão Kids'
+                    }
+                  >
+                    <Sparkles
+                      className={`w-3.5 h-3.5 shrink-0 ${
+                        isKidsMode ? 'text-amber-300 dark:text-[#032217]' : 'text-[#047857] dark:text-[#10B981]'
+                      }`}
+                    />
+                    <span className="hidden sm:inline">
+                      {isKidsMode ? 'Versão Kids' : 'Modo Kids'}
+                    </span>
+                  </button>
+                )}
+
+                {isToolView ? (
+                  <button
+                    id="btn-back-to-home"
+                    type="button"
+                    onClick={() => handleSafeNavigate('home')}
+                    className="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[#047857] hover:bg-[#065F46] dark:bg-[#10B981] dark:hover:bg-[#34D399] text-white dark:text-[#032217] font-semibold text-xs flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+                    <span>{strings.backToHome}</span>
+                  </button>
+                ) : (
+                  <>
                     <button
                       type="button"
                       onClick={onToggleTheme}
@@ -621,63 +844,52 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                         <Moon className="w-4 h-4 text-zinc-600" />
                       )}
                     </button>
-                  )}
 
-                  <button
-                    type="button"
-                    onClick={onOpenCompanySwitcher}
-                    className="min-h-[36px] pl-1.5 pr-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] hover:border-zinc-300 dark:hover:border-zinc-700 text-zinc-900 dark:text-zinc-100 text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer shrink-0"
-                    title="Trocar ou criar empresa"
-                  >
-                    <span className="w-6 h-6 rounded-md bg-[#047857] dark:bg-[#10B981] text-white dark:text-[#032217] font-bold text-[10px] flex items-center justify-center shrink-0">
-                      {companyInitials}
-                    </span>
-                    <span className="truncate max-w-[100px] sm:max-w-[150px]">
-                      {activeCompanyDisplayName}
-                    </span>
-                    <ChevronDown className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-                  </button>
-
-                  {isMobile && (
                     <button
                       type="button"
                       onClick={onOpenCompanySwitcher}
-                      className="w-9 h-9 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] flex items-center justify-center text-[#047857] dark:text-[#10B981] cursor-pointer"
-                      aria-label={strings.newBusiness}
+                      className="min-h-[36px] pl-1.5 pr-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] hover:border-zinc-300 dark:hover:border-zinc-700 text-zinc-900 dark:text-zinc-100 text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer shrink-0"
+                      title="Trocar ou criar empresa"
                     >
-                      <PlusCircle className="w-4 h-4" />
+                      <span className="w-6 h-6 rounded-md bg-[#047857] dark:bg-[#10B981] text-white dark:text-[#032217] font-bold text-[10px] flex items-center justify-center shrink-0">
+                        {companyInitials}
+                      </span>
+                      <span className="truncate max-w-[100px] sm:max-w-[150px]">
+                        {activeCompanyDisplayName}
+                      </span>
+                      <ChevronDown className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                     </button>
-                  )}
 
-                  {authUser && onLogout ? (
-                    <button
-                      type="button"
-                      data-testid="btn-header-logout-workspace"
-                      onClick={onLogout}
-                      title={`Terminar sessão (@${authUser.username})`}
-                      aria-label="Terminar sessão"
-                      className="h-9 px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] hover:border-rose-400 text-zinc-600 dark:text-zinc-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
-                    >
-                      <LogOut className="w-3.5 h-3.5" />
-                      <span className="hidden xl:inline">Sair</span>
-                    </button>
-                  ) : (
-                    onOpenAuth && (
+                    {authUser && onLogout ? (
                       <button
                         type="button"
-                        data-testid="btn-header-login-workspace"
-                        onClick={() => onOpenAuth('login')}
-                        title="Iniciar sessão ou criar conta"
-                        className="h-9 px-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] hover:border-zinc-300 dark:hover:border-zinc-700 text-zinc-800 dark:text-zinc-100 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                        data-testid="btn-header-logout-workspace"
+                        onClick={onLogout}
+                        title={`Terminar sessão (@${authUser.username})`}
+                        aria-label="Terminar sessão"
+                        className="h-9 px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] hover:border-rose-400 text-zinc-600 dark:text-zinc-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
                       >
-                        <LogIn className="w-3.5 h-3.5 text-[#047857] dark:text-[#10B981]" />
-                        <span className="hidden md:inline">Entrar</span>
+                        <LogOut className="w-3.5 h-3.5" />
+                        <span className="hidden xl:inline">Sair</span>
                       </button>
-                    )
-                  )}
-                </>
-              )}
-            </div>
+                    ) : (
+                      onOpenAuth && (
+                        <button
+                          type="button"
+                          data-testid="btn-header-login-workspace"
+                          onClick={() => onOpenAuth('login')}
+                          title="Iniciar sessão ou criar conta"
+                          className="h-9 px-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] hover:border-zinc-300 dark:hover:border-zinc-700 text-zinc-800 dark:text-zinc-100 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                        >
+                          <LogIn className="w-3.5 h-3.5 text-[#047857] dark:text-[#10B981]" />
+                          <span className="hidden md:inline">Entrar</span>
+                        </button>
+                      )
+                    )}
+                  </>
+                )}
+              </div>
+            )}
           </div>
         </header>
 
@@ -723,13 +935,13 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
           {children}
         </main>
 
-        {/* Mobile Bottom Navigation */}
-        {isMobile && isGlobalTab && (
+        {/* Mobile Bottom Navigation (5 ergonomic tabs) */}
+        {isMobile && (isGlobalTab || currentView === 'calendar_builder') && (
           <nav
             aria-label="Mobile Navigation"
             className="print:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#111113]/95 backdrop-blur-md border-t border-zinc-200 dark:border-zinc-800"
           >
-            <div className="max-w-md mx-auto grid grid-cols-7 h-16 px-1">
+            <div className="max-w-md mx-auto grid grid-cols-5 h-16 px-1.5">
               {mobileNavTabs.map((tab) => {
                 const Icon = tab.icon;
                 const active = currentView === tab.id;
@@ -739,7 +951,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                     type="button"
                     data-testid={`mobile-nav-tab-${tab.id}`}
                     onClick={() => handleSafeNavigate(tab.id)}
-                    className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 rounded-lg transition-colors cursor-pointer ${
+                    className={`min-h-[44px] flex flex-col items-center justify-center gap-1 rounded-xl transition-colors cursor-pointer ${
                       active
                         ? 'text-[#047857] dark:text-[#10B981]'
                         : 'text-zinc-500 dark:text-zinc-400'
@@ -752,6 +964,22 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                   </button>
                 );
               })}
+
+              <button
+                type="button"
+                data-testid="mobile-nav-tab-more"
+                onClick={() => setMobileMoreOpen((prev) => !prev)}
+                className={`min-h-[44px] flex flex-col items-center justify-center gap-1 rounded-xl transition-colors cursor-pointer ${
+                  isSecondaryMoreView || mobileMoreOpen
+                    ? 'text-[#047857] dark:text-[#10B981]'
+                    : 'text-zinc-500 dark:text-zinc-400'
+                }`}
+              >
+                <MoreHorizontal className="w-5 h-5 shrink-0" />
+                <span className="text-[10px] font-semibold leading-none truncate max-w-full px-0.5">
+                  Mais
+                </span>
+              </button>
             </div>
           </nav>
         )}

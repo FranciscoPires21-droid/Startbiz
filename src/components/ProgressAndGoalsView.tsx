@@ -39,6 +39,7 @@ import {
 import { DynamicIcon } from './DynamicIcon';
 import { ConfirmDialog } from './ConfirmDialog';
 import { Badge, Button, Card, EmptyState, Input, Modal, Select } from './ui';
+import { useIsMobileViewport } from '../hooks/useIsMobileViewport';
 
 interface ProgressAndGoalsViewProps {
   profile: CompanyProfile;
@@ -62,7 +63,7 @@ export const ProgressAndGoalsView: React.FC<ProgressAndGoalsViewProps> = ({
   onUpdateGoals,
   onOpenTool,
 }) => {
-  const isMobile = deviceMode === 'mobile';
+  const isMobile = useIsMobileViewport(deviceMode);
   const isDark = theme === 'dark';
 
   const report = useMemo(() => computeCompanyProgress(profile), [profile]);
@@ -216,7 +217,7 @@ export const ProgressAndGoalsView: React.FC<ProgressAndGoalsViewProps> = ({
 
   return (
     <div
-      className={`w-full mx-auto px-4 py-6 space-y-4 ${
+      className={`w-full mx-auto px-4 py-6 space-y-4 overflow-x-hidden ${
         isMobile ? 'max-w-md pb-24' : 'max-w-5xl sm:px-6 lg:px-8 py-7 space-y-5'
       }`}
     >
@@ -276,7 +277,7 @@ export const ProgressAndGoalsView: React.FC<ProgressAndGoalsViewProps> = ({
               type="button"
               onClick={() => setShowDepartmentsDetail((prev) => !prev)}
               aria-expanded={showDepartmentsDetail}
-              className="min-h-[34px] px-3 py-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#18181B] hover:border-emerald-500/60 text-xs font-semibold text-zinc-700 dark:text-zinc-200 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="min-h-[44px] sm:min-h-[34px] px-3 py-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#18181B] hover:border-emerald-500/60 text-xs font-semibold text-zinc-700 dark:text-zinc-200 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <span>{showDepartmentsDetail ? 'Ocultar departamentos' : 'Ver 8 departamentos'}</span>
               {showDepartmentsDetail ? (
@@ -506,7 +507,7 @@ export const ProgressAndGoalsView: React.FC<ProgressAndGoalsViewProps> = ({
                           <button
                             type="button"
                             onClick={() => handleToggleGoalComplete(goal)}
-                            className={`min-h-[32px] px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer border transition-colors ${
+                            className={`min-h-[44px] sm:min-h-[32px] px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer border transition-colors ${
                               goal.isCompleted
                                 ? 'bg-[#047857] text-white border-[#047857] dark:bg-[#10B981] dark:text-[#032217]'
                                 : 'bg-zinc-50 dark:bg-[#18181B] border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200'
@@ -521,7 +522,7 @@ export const ProgressAndGoalsView: React.FC<ProgressAndGoalsViewProps> = ({
                               setExpandedGoalIds((prev) => ({ ...prev, [goal.id]: !isOpen }))
                             }
                             aria-label={isOpen ? 'Minimizar detalhes' : 'Ver mais detalhes'}
-                            className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                            className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
                           >
                             {isOpen ? (
                               <ChevronUp className="w-4 h-4" />
@@ -782,7 +783,7 @@ export const ProgressAndGoalsView: React.FC<ProgressAndGoalsViewProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div>
               <label className="text-xs font-semibold text-zinc-600 dark:text-zinc-300 block mb-1">
                 Meta

@@ -425,9 +425,9 @@ export const WebsiteBuilder: React.FC<WebsiteBuilderProps> = ({ profile }) => {
   };
 
   return (
-    <div className="w-full bg-[#F8FAFC] min-h-screen space-y-6">
+    <div className="w-full bg-[#F8FAFC] min-h-screen space-y-6 overflow-x-hidden">
       {/* Top Banner do Criador de Sites */}
-      <div className="bg-white border-b border-slate-200 px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 sticky top-0 z-20">
+      <div className="bg-white border-b border-slate-200 px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 md:sticky md:top-0 z-20">
         <div>
           <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-[11px] font-bold mb-1">
             <Layout className="w-3.5 h-3.5 text-indigo-600" />
@@ -508,7 +508,7 @@ export const WebsiteBuilder: React.FC<WebsiteBuilderProps> = ({ profile }) => {
         {/* ========================================================================= */}
         {/* COLUNA ESQUERDA: PALETA DE BLOCOS ARRASTÁVEIS (Lista Solicitada)         */}
         {/* ========================================================================= */}
-        <div className="lg:col-span-3 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4 sticky top-24 max-h-[85vh] overflow-y-auto">
+        <div className="lg:col-span-3 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4 lg:sticky lg:top-24 lg:max-h-[85vh] lg:overflow-y-auto">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100">
             <div>
               <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">

@@ -50,6 +50,7 @@ import { exportCalendarPng } from '../utils/calendarExporter';
 import { buildBlocksFromModalSave, resolveBlockVisual } from '../utils/calendarHelpers';
 import { KIDS_HOME_GUIDE } from '../data/kidsModeContent';
 import { t } from '../i18n/translations';
+import { useIsMobileViewport } from '../hooks/useIsMobileViewport';
 import { DynamicIcon } from './DynamicIcon';
 import { BrandLogoRenderer } from './BrandLogoRenderer';
 import { CalendarTaskModal } from './CalendarTaskModal';
@@ -66,6 +67,7 @@ interface HomeMenuViewProps {
   experienceMode: ExperienceMode;
   onOpenCalendarTask: (targetView: CalendarTargetView) => void;
   onEditCalendar: () => void;
+  onGenerateCalendar?: () => void;
   onUpdateCalendarBlocks: (
     blocks: ScheduledCalendarBlock[],
     settings?: CalendarSettings,
@@ -84,12 +86,13 @@ export const HomeMenuView: React.FC<HomeMenuViewProps> = ({
   experienceMode,
   onOpenCalendarTask,
   onEditCalendar,
+  onGenerateCalendar,
   onUpdateCalendarBlocks,
   onOpenCompanySwitcher,
   onNavigateTab,
 }) => {
   const strings = t(language);
-  const isMobile = deviceMode === 'mobile';
+  const isMobile = useIsMobileViewport(deviceMode);
   const isKidsMode = experienceMode === 'kids';
   const todayDayIdx = getTodayDayIndex();
   const [selectedMobileDay, setSelectedMobileDay] = useState<number>(todayDayIdx);
@@ -203,6 +206,157 @@ export const HomeMenuView: React.FC<HomeMenuViewProps> = ({
   };
 
   const quickTools = CALENDAR_TASK_BLOCKS.slice(0, 6);
+
+  const mobileGreeting = useMemo(() => {
+    const hour = new Date().getHours();
+    if (hour >= 5 && hour < 12) return 'Bom dia';
+    if (hour >= 12 && hour < 20) return 'Boa tarde';
+    return 'Boa noite';
+  }, []);
+
+  const mobileRecommendations = useMemo(() => {
+    const rank: Record<string, number> = { alta: 0, media: 1, baixa: 2 };
+    return [...report.nowActions]
+      .sort((a, b) => (rank[a.urgency] ?? 9) - (rank[b.urgency] ?? 9))
+      .slice(0, 4);
+  }, [report.nowActions]);
+
+  if (isMobile) {
+    return (
+      <div className="w-full max-w-md mx-auto px-4 py-5 pb-24 space-y-6">
+        {/* A. Saudação + Empresa Selecionada */}
+        <section
+          data-testid="mobile-home-greeting"
+          className="space-y-1.5"
+        >
+          <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+            {mobileGreeting}
+          </p>
+          <button
+            type="button"
+            onClick={onOpenCompanySwitcher}
+            className="w-full min-h-[44px] flex items-center justify-between gap-2 text-left cursor-pointer group"
+          >
+            <h1 className="text-2xl font-black tracking-tight text-zinc-950 dark:text-white truncate">
+              {profile.name.trim() || 'Nova Empresa'}
+            </h1>
+            <ChevronRight className="w-5 h-5 text-zinc-400 group-hover:text-[#047857] dark:group-hover:text-[#10B981] shrink-0" />
+          </button>
+        </section>
+
+        {/* B. Próximas tarefas (Recomendações ordenadas por importância) */}
+        <section
+          data-testid="mobile-home-recommendations"
+          className="space-y-3"
+        >
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 className="text-base font-extrabold tracking-tight text-zinc-950 dark:text-white">
+              Próximas tarefas
+            </h2>
+            <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400 tabular-nums">
+              {mobileRecommendations.length > 0
+                ? `${mobileRecommendations.length} prioritárias`
+                : 'Tudo em dia'}
+            </span>
+          </div>
+
+          {mobileRecommendations.length === 0 ? (
+            <button
+              type="button"
+              onClick={() => onOpenCalendarTask('idea')}
+              className="w-full min-h-[44px] rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111113] p-4 text-left space-y-1.5 cursor-pointer transition-colors hover:border-[#047857] dark:hover:border-[#10B981]"
+            >
+              <p className="text-sm font-bold text-zinc-950 dark:text-white">
+                Sem tarefas urgentes pendentes
+              </p>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
+                Podes rever a identidade ou gerar um novo plano semanal.
+              </p>
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-[#047857] dark:text-[#10B981] pt-0.5">
+                <span>Rever empresa</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </span>
+            </button>
+          ) : (
+            <div className="space-y-2.5">
+              {mobileRecommendations.map((act) => {
+                const urgencyLabel =
+                  act.urgency === 'alta'
+                    ? 'Urgente'
+                    : act.urgency === 'media'
+                    ? 'Importante'
+                    : 'Recomendado';
+                const urgencyColor =
+                  act.urgency === 'alta'
+                    ? 'text-rose-600 dark:text-rose-400'
+                    : act.urgency === 'media'
+                    ? 'text-amber-600 dark:text-amber-400'
+                    : 'text-[#047857] dark:text-[#10B981]';
+                const actionLabel = act.targetView
+                  ? 'Abrir tarefa'
+                  : act.calendarInstanceId
+                  ? 'Concluir tarefa'
+                  : 'Ver passo';
+
+                return (
+                  <button
+                    key={act.id}
+                    type="button"
+                    onClick={() => {
+                      if (act.targetView) {
+                        onOpenCalendarTask(act.targetView);
+                      } else if (act.calendarInstanceId) {
+                        const blk = calendarBlocks.find(
+                          (b) => b.instanceId === act.calendarInstanceId
+                        );
+                        if (blk) handleToggleBlockComplete(blk);
+                      } else {
+                        onEditCalendar();
+                      }
+                    }}
+                    className="w-full min-h-[44px] rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111113] p-4 text-left space-y-1.5 cursor-pointer transition-colors hover:border-[#047857] dark:hover:border-[#10B981] active:scale-[0.99]"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-sm font-bold text-zinc-950 dark:text-white truncate">
+                        {act.title}
+                      </h3>
+                      <span className={`text-[11px] font-bold shrink-0 ${urgencyColor}`}>
+                        {urgencyLabel}
+                      </span>
+                    </div>
+
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
+                      {act.reason || 'Passo essencial para estruturar o teu negócio.'}
+                    </p>
+
+                    <div className="pt-0.5 flex items-center justify-between text-xs font-bold text-[#047857] dark:text-[#10B981]">
+                      <span>{actionLabel}</span>
+                      <ArrowRight className="w-4 h-4 shrink-0" />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* C. Botão Principal: Gerar calendário */}
+        <section className="pt-1">
+          <button
+            type="button"
+            data-testid="mobile-btn-generate-calendar"
+            onClick={() =>
+              onGenerateCalendar ? onGenerateCalendar() : onEditCalendar()
+            }
+            className="w-full min-h-[52px] px-5 py-3.5 rounded-2xl bg-[#047857] hover:bg-[#065F46] dark:bg-[#10B981] dark:hover:bg-[#34D399] active:scale-[0.99] text-white dark:text-[#032217] font-extrabold text-base flex items-center justify-center gap-2.5 shadow-[0_10px_24px_rgba(4,120,87,0.22)] cursor-pointer transition-all"
+          >
+            <Calendar className="w-5 h-5 shrink-0" />
+            <span>Gerar calendário</span>
+          </button>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div

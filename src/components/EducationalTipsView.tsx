@@ -17,6 +17,7 @@ import { ALL_TIPS, CATEGORIES_META } from '../data/tipsData';
 import { DynamicIcon } from './DynamicIcon';
 import { t } from '../i18n/translations';
 import { Badge, Button, Card, EmptyState, Input } from './ui';
+import { useIsMobileViewport } from '../hooks/useIsMobileViewport';
 
 interface EducationalTipsViewProps {
   language?: AppLanguage;
@@ -39,7 +40,7 @@ export const EducationalTipsView = ({
   deviceMode = 'desktop',
 }: EducationalTipsViewProps) => {
   const strings = t(language);
-  const isMobile = deviceMode === 'mobile';
+  const isMobile = useIsMobileViewport(deviceMode);
   const listRef = useRef<HTMLDivElement | null>(null);
 
   const [selectedCategory, setSelectedCategory] = useState<TipCategory | 'todas'>('todas');
@@ -107,8 +108,8 @@ export const EducationalTipsView = ({
 
   return (
     <div
-      className={`w-full mx-auto px-4 py-6 space-y-6 ${
-        isMobile ? 'max-w-md' : 'max-w-6xl sm:px-6 lg:px-8 py-7'
+      className={`w-full mx-auto px-4 py-6 space-y-6 overflow-x-hidden ${
+        isMobile ? 'max-w-md pb-24' : 'max-w-6xl sm:px-6 lg:px-8 py-7'
       }`}
     >
       {/* Editorial Hero + Featured "Dica do dia" Card */}
@@ -395,7 +396,7 @@ export const EducationalTipsView = ({
                       type="button"
                       onClick={(e) => toggleTip(tip.id, e)}
                       aria-label={isDone ? 'Marcar como pendente' : 'Marcar como aplicada'}
-                      className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                      className={`min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-1.5 rounded-lg transition-colors cursor-pointer ${
                         isDone
                           ? 'text-[#047857] dark:text-[#10B981]'
                           : 'text-zinc-300 dark:text-zinc-600 hover:text-zinc-500'
@@ -414,7 +415,7 @@ export const EducationalTipsView = ({
                         setExpandedTipIds((prev) => ({ ...prev, [tip.id]: !isExpanded }))
                       }
                       aria-label={isExpanded ? 'Minimizar dica' : 'Saiba mais'}
-                      className="min-h-[32px] px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#18181B] text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 inline-flex items-center gap-1 cursor-pointer"
+                      className="min-h-[44px] sm:min-h-[32px] px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#18181B] text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 inline-flex items-center gap-1 cursor-pointer"
                     >
                       <span>{isExpanded ? 'Menos' : 'Saiba mais'}</span>
                       {isExpanded ? (

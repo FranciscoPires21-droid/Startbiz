@@ -46,6 +46,7 @@ import { DynamicIcon } from '../DynamicIcon';
 import { LessonQuizTab } from './LessonQuizTab';
 import { CertificateModal } from './CertificateModal';
 import { Badge, Button, Card } from '../ui';
+import { useIsMobileViewport } from '../../hooks/useIsMobileViewport';
 
 interface BusinessKidsAcademyViewProps {
   profile: CompanyProfile;
@@ -88,7 +89,7 @@ export const BusinessKidsAcademyView: React.FC<BusinessKidsAcademyViewProps> = (
     [profile.businessKidsAcademy]
   );
 
-  const isMobile = deviceMode === 'mobile';
+  const isMobile = useIsMobileViewport(deviceMode);
   const isKidsMode = experienceMode === 'kids';
 
   const [viewMode, setViewMode] = useState<'road' | 'level'>('road');
@@ -379,8 +380,8 @@ export const BusinessKidsAcademyView: React.FC<BusinessKidsAcademyViewProps> = (
 
   return (
     <div
-      className={`mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6 pb-14 space-y-6 ${
-        isMobile ? 'max-w-md' : 'max-w-3xl'
+      className={`mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6 space-y-6 overflow-x-hidden ${
+        isMobile ? 'max-w-md pb-24' : 'max-w-3xl pb-14'
       }`}
     >
       {/* VISTA 1: ESTRADA VERTICAL ESTILO DUOLINGO (NA PALETA STARTBIZ) */}
@@ -416,7 +417,7 @@ export const BusinessKidsAcademyView: React.FC<BusinessKidsAcademyViewProps> = (
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <Button
                 variant="secondary"
                 size="sm"
@@ -707,7 +708,7 @@ export const BusinessKidsAcademyView: React.FC<BusinessKidsAcademyViewProps> = (
                     aria-selected={isActive}
                     data-testid={`academy-step-${step.id}`}
                     onClick={() => goToStep(step.id, false)}
-                    className={`min-h-[52px] px-3 py-2 rounded-xl text-left transition-colors flex items-center gap-2.5 border ${
+                    className={`min-h-[52px] px-2 sm:px-3 py-2 rounded-xl text-left transition-colors flex items-center gap-1.5 sm:gap-2.5 border ${
                       isActive
                         ? 'bg-[#047857] dark:bg-[#10B981] text-white dark:text-[#032217] border-transparent'
                         : isReachable

@@ -6,6 +6,7 @@ import {
   DeviceMode,
 } from '../types';
 import { Badge, Button, Card, EmptyState, Input, Select } from './ui';
+import { useIsMobileViewport } from '../hooks/useIsMobileViewport';
 
 interface ActivityHistoryViewProps {
   profile: CompanyProfile;
@@ -34,7 +35,7 @@ export const ActivityHistoryView: React.FC<ActivityHistoryViewProps> = ({
   profile,
   deviceMode,
 }) => {
-  const isMobile = deviceMode === 'mobile';
+  const isMobile = useIsMobileViewport(deviceMode);
   const entries = profile.activityHistory || [];
 
   const [showFilters, setShowFilters] = useState(false);
@@ -82,7 +83,7 @@ export const ActivityHistoryView: React.FC<ActivityHistoryViewProps> = ({
 
   return (
     <div
-      className={`w-full mx-auto px-4 py-6 space-y-4 ${
+      className={`w-full mx-auto px-4 py-6 space-y-4 overflow-x-hidden ${
         isMobile ? 'max-w-md pb-24' : 'max-w-4xl sm:px-6 lg:px-8 py-7'
       }`}
     >
@@ -110,7 +111,7 @@ export const ActivityHistoryView: React.FC<ActivityHistoryViewProps> = ({
             type="button"
             onClick={() => setShowFilters((prev) => !prev)}
             aria-expanded={showFilters}
-            className="min-h-[36px] px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#18181B] text-xs font-semibold text-zinc-700 dark:text-zinc-200 inline-flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#18181B] text-xs font-semibold text-zinc-700 dark:text-zinc-200 inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Filter className="w-3.5 h-3.5 text-[#047857] dark:text-[#10B981]" />
             <span>{showFilters ? 'Ocultar filtros' : 'Filtrar / Pesquisar'}</span>

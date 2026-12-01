@@ -198,7 +198,7 @@ export const BusinessManagementHub: React.FC<BusinessManagementHubProps> = ({
   const microView = currentTab === 'equipa' ? 'equipa' : 'produtos';
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5 overflow-x-hidden">
       <MicroWinStrip
         profile={profile}
         currentView={microView}
@@ -271,7 +271,7 @@ export const BusinessManagementHub: React.FC<BusinessManagementHubProps> = ({
 
       {/* Tabs Navigation Bar */}
       {!lockedSection && (
-        <div className="bg-zinc-100 dark:bg-[#111113] p-1 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center overflow-x-auto gap-1">
+        <div className="bg-zinc-100 dark:bg-[#111113] p-1 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center overflow-x-auto max-w-full gap-1">
           {managementTabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = currentTab === tab.id;
@@ -280,7 +280,7 @@ export const BusinessManagementHub: React.FC<BusinessManagementHubProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => setCurrentTab(tab.id)}
-                className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors shrink-0 cursor-pointer ${
+                className={`min-h-[44px] sm:min-h-0 px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors shrink-0 cursor-pointer ${
                   isActive
                     ? 'bg-white dark:bg-[#18181B] text-zinc-900 dark:text-zinc-50 shadow-2xs'
                     : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'

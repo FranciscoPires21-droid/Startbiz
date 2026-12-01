@@ -279,9 +279,9 @@ export const BrandIdentityTool: React.FC<BrandIdentityToolProps> = ({
   };
 
   return (
-    <div className="w-full min-h-screen bg-zinc-50 dark:bg-[#09090B]">
+    <div className="w-full min-h-screen bg-zinc-50 dark:bg-[#09090B] overflow-x-hidden">
       {/* Cabeçalho Unificado */}
-      <div className="bg-white dark:bg-[#111113] border-b border-zinc-200 dark:border-zinc-800 sticky top-16 z-20 px-4 sm:px-8 py-3.5">
+      <div className="bg-white dark:bg-[#111113] border-b border-zinc-200 dark:border-zinc-800 md:sticky md:top-15 z-20 px-4 sm:px-8 py-3.5">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
             <span className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#047857] dark:text-[#10B981] block">
@@ -300,7 +300,7 @@ export const BrandIdentityTool: React.FC<BrandIdentityToolProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveTab('brand-identity')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                className={`min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   activeTab === 'brand-identity'
                     ? 'bg-white dark:bg-[#111113] text-[#047857] dark:text-[#10B981] font-bold shadow-xs'
                     : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
@@ -567,7 +567,7 @@ export const BrandIdentityTool: React.FC<BrandIdentityToolProps> = ({
                   </button>
                 </div>
 
-                <div className="grid grid-cols-6 gap-2">
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                   {QUICK_ICONS.map(({ name: iconName, icon: IconComponent }) => {
                     const isSelected =
                       brandIcon === iconName && !brand.uploadedLogoUrl;

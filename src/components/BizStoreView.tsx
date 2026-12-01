@@ -21,6 +21,7 @@ import { BIZ_STORE_ITEMS } from '../data/bizStoreItems';
 import { COLOR_PRESETS } from '../data/brandTemplates';
 import { DynamicIcon } from './DynamicIcon';
 import { Button, Card } from './ui';
+import { useIsMobileViewport } from '../hooks/useIsMobileViewport';
 
 interface BizStoreViewProps {
   bizCoins: number;
@@ -49,7 +50,7 @@ export const BizStoreView: React.FC<BizStoreViewProps> = ({
   onOpenCalendar,
   onOpenProgress,
 }) => {
-  const isMobile = deviceMode === 'mobile';
+  const isMobile = useIsMobileViewport(deviceMode);
   const isKidsMode = experienceMode === 'kids';
   const [filter, setFilter] = useState<CategoryFilter>('all');
   const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
@@ -95,7 +96,7 @@ export const BizStoreView: React.FC<BizStoreViewProps> = ({
   return (
     <div
       data-testid="biz-store-view"
-      className={`w-full mx-auto px-4 py-6 space-y-5 ${
+      className={`w-full mx-auto px-4 py-6 space-y-5 overflow-x-hidden ${
         isMobile ? 'max-w-md pb-24' : 'max-w-5xl sm:px-6 lg:px-8 py-7'
       }`}
     >
@@ -121,7 +122,7 @@ export const BizStoreView: React.FC<BizStoreViewProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <div
               data-testid="store-bizcoins-balance"
               className="px-4 py-2 rounded-xl bg-[#111113] border border-amber-500/40 text-white flex items-center gap-2.5 tabular-nums shadow-sm"
@@ -135,7 +136,7 @@ export const BizStoreView: React.FC<BizStoreViewProps> = ({
               type="button"
               onClick={() => setShowHowToEarn((prev) => !prev)}
               aria-expanded={showHowToEarn}
-              className="min-h-[38px] px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#18181B] text-xs font-semibold text-zinc-700 dark:text-zinc-200 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="min-h-[44px] sm:min-h-[38px] px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#18181B] text-xs font-semibold text-zinc-700 dark:text-zinc-200 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
               <span>Como ganhar</span>
               {showHowToEarn ? (
@@ -199,7 +200,7 @@ export const BizStoreView: React.FC<BizStoreViewProps> = ({
 
       {/* Filtros compactos */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 overflow-x-auto max-w-full">
           {categoryTabs.map((tab) => {
             const active = filter === tab.id;
             return (
@@ -208,7 +209,7 @@ export const BizStoreView: React.FC<BizStoreViewProps> = ({
                 type="button"
                 data-testid={`store-filter-${tab.id}`}
                 onClick={() => setFilter(tab.id)}
-                className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                className={`min-h-[44px] sm:min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   active
                     ? 'bg-[#047857] text-white dark:bg-[#10B981] dark:text-[#032217]'
                     : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/60'
@@ -351,12 +352,12 @@ export const BizStoreView: React.FC<BizStoreViewProps> = ({
               )}
 
               {/* Rodapé com ação direta + seta Saiba mais */}
-              <div className="px-4 py-2.5 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-2">
+              <div className="px-4 py-2.5 border-t border-zinc-100 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => setExpandedItemId(isExpanded ? null : item.id)}
                   aria-expanded={isExpanded}
-                  className="min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 inline-flex items-center gap-1 cursor-pointer"
+                  className="min-h-[44px] sm:min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 inline-flex items-center gap-1 cursor-pointer"
                 >
                   <span>{isExpanded ? 'Minimizar' : 'Saiba mais'}</span>
                   {isExpanded ? (

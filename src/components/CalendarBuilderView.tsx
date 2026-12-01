@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -6,6 +6,7 @@ import {
   Calendar,
   Check,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
   Clock,
   Download,
@@ -39,6 +40,7 @@ import {
   getWeekDayDateLabels,
 } from '../data/calendarTasks';
 import { t } from '../i18n/translations';
+import { useIsMobileViewport } from '../hooks/useIsMobileViewport';
 import { exportCalendarPng } from '../utils/calendarExporter';
 import { generateCalendarFromFreeHours } from '../utils/calendarGenerator';
 import { buildBlocksFromModalSave, resolveBlockVisual } from '../utils/calendarHelpers';
@@ -62,6 +64,8 @@ interface CalendarBuilderViewProps {
   ) => void;
   onBackToLanding: () => void;
   isEditingExisting?: boolean;
+  autoOpenGenerator?: boolean;
+  onConsumeAutoOpenGenerator?: () => void;
 }
 
 type DragPayload =
@@ -78,9 +82,11 @@ export const CalendarBuilderView: React.FC<CalendarBuilderViewProps> = ({
   experienceMode,
   onConfirmCalendar,
   isEditingExisting = false,
+  autoOpenGenerator = false,
+  onConsumeAutoOpenGenerator,
 }) => {
   const strings = t(language);
-  const isMobile = deviceMode === 'mobile';
+  const isMobile = useIsMobileViewport(deviceMode);
   const isKidsMode = experienceMode === 'kids';
 
   const [placedBlocks, setPlacedBlocks] = useState<ScheduledCalendarBlock[]>(
@@ -112,6 +118,15 @@ export const CalendarBuilderView: React.FC<CalendarBuilderViewProps> = ({
   const [includeOptionals, setIncludeOptionals] = useState<boolean>(true);
   const [generateMode, setGenerateMode] = useState<'replace' | 'merge'>('replace');
   const [generatorFeedback, setGeneratorFeedback] = useState<string | null>(null);
+  const [showMobileMoreActions, setShowMobileMoreActions] = useState(false);
+
+  useEffect(() => {
+    if (autoOpenGenerator) {
+      setGeneratorFeedback(null);
+      setGenerateModalOpen(true);
+      onConsumeAutoOpenGenerator?.();
+    }
+  }, [autoOpenGenerator, onConsumeAutoOpenGenerator]);
 
   const timeSlots = useMemo(
     () => getTimeSlotsForRange(calendarSettings.startHour, calendarSettings.endHour),
@@ -278,25 +293,26 @@ export const CalendarBuilderView: React.FC<CalendarBuilderViewProps> = ({
 
   return (
     <div
-      className={`w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5 ${
-        isMobile ? 'max-w-md' : 'max-w-[1440px]'
+      className={`w-full mx-auto px-4 py-6 space-y-5 ${
+        isMobile ? 'max-w-md pb-24' : 'sm:px-6 lg:px-8 max-w-[1440px]'
       }`}
     >
       {/* Barra de Ações do Calendário (sem o título "Cria o teu Calendário") */}
-      <div className="print:hidden flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-[#047857] dark:text-[#10B981] flex items-center justify-center shrink-0">
-            <Calendar className="w-5 h-5" />
+      {isMobile ? (
+        <div className="print:hidden space-y-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-[#047857] dark:text-[#10B981] flex items-center justify-center shrink-0">
+              <Calendar className="w-5 h-5" />
+            </div>
+            <p className="text-xs font-medium text-zinc-600 dark:text-zinc-300 leading-snug">
+              {strings.calendarBuilderHint}
+            </p>
           </div>
-          <p className="text-xs sm:text-sm font-medium text-zinc-600 dark:text-zinc-300">
-            {strings.calendarBuilderHint}
-          </p>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2 min-w-0">
           <Button
             variant="primary"
-            size="md"
+            size="lg"
+            fullWidth
             data-testid="btn-open-generate-calendar"
             onClick={() => {
               setGeneratorFeedback(null);
@@ -308,90 +324,224 @@ export const CalendarBuilderView: React.FC<CalendarBuilderViewProps> = ({
           </Button>
 
           <Button
-            variant="secondary"
-            size="md"
-            data-testid="btn-instant-week-preset"
-            onClick={() => {
-              const res = generateCalendarFromFreeHours({
-                freeDays: [0, 1, 2, 3, 4],
-                freeStartHour: 9,
-                freeEndHour: 17,
-                maxTasksPerDay: 2,
-                includeOptionals: false,
-                mode: 'replace',
-                existingBlocks: placedBlocks,
-              });
-              setPlacedBlocks(res.blocks);
-              setCalendarSettings(res.calendarSettings);
-              setGeneratorFeedback(
-                `Semana preenchida em 1 clique com ${res.placedCount} blocos essenciais.`
-              );
-            }}
-            leftIcon={<Zap className="w-4 h-4 text-[#047857] dark:text-[#10B981]" />}
-          >
-            {strings.quickCalendarPreset}
-          </Button>
-
-          <Button
-            variant="secondary"
-            size="md"
-            data-testid="btn-new-custom-task"
-            onClick={() => {
-              setEditingBlock(null);
-              setModalDefaultSlot(timeSlots[1] || timeSlots[0] || '09:00');
-              setTaskModalOpen(true);
-            }}
-            leftIcon={<Plus className="w-4 h-4 text-[#047857] dark:text-[#10B981]" />}
-          >
-            {strings.addCustomTask}
-          </Button>
-
-          {placedBlocks.length > 0 && (
-            <>
-              <Button
-                variant="secondary"
-                size="md"
-                data-testid="btn-download-calendar-builder"
-                onClick={handleDownload}
-                leftIcon={<Download className="w-3.5 h-3.5 text-[#047857] dark:text-[#10B981]" />}
-                title={strings.downloadCalendar}
-              >
-                <span className="hidden sm:inline">{strings.downloadCalendar}</span>
-              </Button>
-              <Button
-                variant="secondary"
-                size="md"
-                onClick={() => window.print()}
-                leftIcon={<Printer className="w-3.5 h-3.5" />}
-                className="hidden md:inline-flex"
-                title={strings.printCalendar}
-              >
-                {strings.printCalendar}
-              </Button>
-              <Button
-                variant="ghost"
-                size="md"
-                onClick={() => setConfirmClearOpen(true)}
-                leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
-                title={strings.clear}
-              >
-                <span className="hidden xl:inline">{strings.clear}</span>
-              </Button>
-            </>
-          )}
-
-          <Button
             id="btn-confirm-calendar"
-            variant={isCalendarValid ? 'primary' : 'secondary'}
+            variant={isCalendarValid ? 'secondary' : 'ghost'}
             size="md"
+            fullWidth
             disabled={!isCalendarValid}
             onClick={() => onConfirmCalendar(placedBlocks, calendarSettings)}
             rightIcon={<ArrowRight className="w-4 h-4" />}
+            className="min-h-[44px] border border-zinc-200 dark:border-zinc-800"
           >
             {isEditingExisting ? strings.saveAndReturn : strings.goToHome}
           </Button>
+
+          <div>
+            <button
+              type="button"
+              onClick={() => setShowMobileMoreActions((prev) => !prev)}
+              aria-expanded={showMobileMoreActions}
+              className="w-full min-h-[44px] px-4 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111113] text-xs font-semibold text-zinc-700 dark:text-zinc-200 flex items-center justify-between cursor-pointer"
+            >
+              <span>Mais opções do calendário</span>
+              <ChevronDown
+                className={`w-4 h-4 text-zinc-400 transition-transform ${
+                  showMobileMoreActions ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+
+            {showMobileMoreActions && (
+              <div className="mt-2 p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111113] space-y-2">
+                <Button
+                  variant="secondary"
+                  size="md"
+                  fullWidth
+                  data-testid="btn-instant-week-preset"
+                  onClick={() => {
+                    const res = generateCalendarFromFreeHours({
+                      freeDays: [0, 1, 2, 3, 4],
+                      freeStartHour: 9,
+                      freeEndHour: 17,
+                      maxTasksPerDay: 2,
+                      includeOptionals: false,
+                      mode: 'replace',
+                      existingBlocks: placedBlocks,
+                    });
+                    setPlacedBlocks(res.blocks);
+                    setCalendarSettings(res.calendarSettings);
+                    setGeneratorFeedback(
+                      `Semana preenchida em 1 clique com ${res.placedCount} blocos essenciais.`
+                    );
+                    setShowMobileMoreActions(false);
+                  }}
+                  leftIcon={<Zap className="w-4 h-4 text-[#047857] dark:text-[#10B981]" />}
+                  className="min-h-[44px]"
+                >
+                  {strings.quickCalendarPreset}
+                </Button>
+
+                <Button
+                  variant="secondary"
+                  size="md"
+                  fullWidth
+                  data-testid="btn-new-custom-task"
+                  onClick={() => {
+                    setEditingBlock(null);
+                    setModalDefaultSlot(timeSlots[1] || timeSlots[0] || '09:00');
+                    setTaskModalOpen(true);
+                    setShowMobileMoreActions(false);
+                  }}
+                  leftIcon={<Plus className="w-4 h-4 text-[#047857] dark:text-[#10B981]" />}
+                  className="min-h-[44px]"
+                >
+                  {strings.addCustomTask}
+                </Button>
+
+                {placedBlocks.length > 0 && (
+                  <>
+                    <Button
+                      variant="secondary"
+                      size="md"
+                      fullWidth
+                      data-testid="btn-download-calendar-builder"
+                      onClick={handleDownload}
+                      leftIcon={<Download className="w-4 h-4 text-[#047857] dark:text-[#10B981]" />}
+                      className="min-h-[44px]"
+                    >
+                      {strings.downloadCalendar}
+                    </Button>
+
+                    <Button
+                      variant="ghost"
+                      size="md"
+                      fullWidth
+                      onClick={() => {
+                        setShowMobileMoreActions(false);
+                        setConfirmClearOpen(true);
+                      }}
+                      leftIcon={<RotateCcw className="w-4 h-4" />}
+                      className="min-h-[44px]"
+                    >
+                      {strings.clear}
+                    </Button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="print:hidden flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-[#047857] dark:text-[#10B981] flex items-center justify-center shrink-0">
+              <Calendar className="w-5 h-5" />
+            </div>
+            <p className="text-xs sm:text-sm font-medium text-zinc-600 dark:text-zinc-300">
+              {strings.calendarBuilderHint}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <Button
+              variant="primary"
+              size="md"
+              data-testid="btn-open-generate-calendar"
+              onClick={() => {
+                setGeneratorFeedback(null);
+                setGenerateModalOpen(true);
+              }}
+              leftIcon={<Wand2 className="w-4 h-4" />}
+            >
+              Gerar Calendário
+            </Button>
+
+            <Button
+              variant="secondary"
+              size="md"
+              data-testid="btn-instant-week-preset"
+              onClick={() => {
+                const res = generateCalendarFromFreeHours({
+                  freeDays: [0, 1, 2, 3, 4],
+                  freeStartHour: 9,
+                  freeEndHour: 17,
+                  maxTasksPerDay: 2,
+                  includeOptionals: false,
+                  mode: 'replace',
+                  existingBlocks: placedBlocks,
+                });
+                setPlacedBlocks(res.blocks);
+                setCalendarSettings(res.calendarSettings);
+                setGeneratorFeedback(
+                  `Semana preenchida em 1 clique com ${res.placedCount} blocos essenciais.`
+                );
+              }}
+              leftIcon={<Zap className="w-4 h-4 text-[#047857] dark:text-[#10B981]" />}
+            >
+              {strings.quickCalendarPreset}
+            </Button>
+
+            <Button
+              variant="secondary"
+              size="md"
+              data-testid="btn-new-custom-task"
+              onClick={() => {
+                setEditingBlock(null);
+                setModalDefaultSlot(timeSlots[1] || timeSlots[0] || '09:00');
+                setTaskModalOpen(true);
+              }}
+              leftIcon={<Plus className="w-4 h-4 text-[#047857] dark:text-[#10B981]" />}
+            >
+              {strings.addCustomTask}
+            </Button>
+
+            {placedBlocks.length > 0 && (
+              <>
+                <Button
+                  variant="secondary"
+                  size="md"
+                  data-testid="btn-download-calendar-builder"
+                  onClick={handleDownload}
+                  leftIcon={<Download className="w-3.5 h-3.5 text-[#047857] dark:text-[#10B981]" />}
+                  title={strings.downloadCalendar}
+                >
+                  <span className="hidden sm:inline">{strings.downloadCalendar}</span>
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="md"
+                  onClick={() => window.print()}
+                  leftIcon={<Printer className="w-3.5 h-3.5" />}
+                  className="hidden md:inline-flex"
+                  title={strings.printCalendar}
+                >
+                  {strings.printCalendar}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="md"
+                  onClick={() => setConfirmClearOpen(true)}
+                  leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
+                  title={strings.clear}
+                >
+                  <span className="hidden xl:inline">{strings.clear}</span>
+                </Button>
+              </>
+            )}
+
+            <Button
+              id="btn-confirm-calendar"
+              variant={isCalendarValid ? 'primary' : 'secondary'}
+              size="md"
+              disabled={!isCalendarValid}
+              onClick={() => onConfirmCalendar(placedBlocks, calendarSettings)}
+              rightIcon={<ArrowRight className="w-4 h-4" />}
+            >
+              {isEditingExisting ? strings.saveAndReturn : strings.goToHome}
+            </Button>
+          </div>
+        </div>
+      )}
 
       {exportError && (
         <div

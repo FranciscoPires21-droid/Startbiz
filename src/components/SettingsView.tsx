@@ -38,6 +38,7 @@ import { LANGUAGE_OPTIONS, t } from '../i18n/translations';
 import { computeCompanyProgress } from '../utils/progressEngine';
 import { ConfirmDialog } from './ConfirmDialog';
 import { Button, Card } from './ui';
+import { useIsMobileViewport } from '../hooks/useIsMobileViewport';
 
 interface ExportBackupResult {
   ok: boolean;
@@ -92,7 +93,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onLogout,
 }) => {
   const strings = t(settings.language);
-  const isMobile = settings.deviceMode === 'mobile';
+  const isMobile = useIsMobileViewport(settings.deviceMode);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Secções minimizadas por defeito — expandir ao clicar na seta / Saiba mais
@@ -184,7 +185,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
   return (
     <div
-      className={`w-full mx-auto px-4 py-6 space-y-4 ${
+      className={`w-full mx-auto px-4 py-6 space-y-4 overflow-x-hidden ${
         isMobile ? 'max-w-md pb-24' : 'max-w-4xl sm:px-6 lg:px-8 py-7'
       }`}
     >
@@ -226,7 +227,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             {authUser ? (
               <>
                 {onLogout && (
@@ -325,7 +326,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             type="button"
             onClick={() => toggleSection('appearance')}
             aria-expanded={Boolean(openSections.appearance)}
-            className="min-h-[34px] px-3 py-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#18181B] text-xs font-semibold text-zinc-700 dark:text-zinc-200 inline-flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[44px] sm:min-h-[34px] px-3 py-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#18181B] text-xs font-semibold text-zinc-700 dark:text-zinc-200 inline-flex items-center gap-1.5 cursor-pointer"
           >
             <span>{openSections.appearance ? 'Minimizar' : 'Personalizar'}</span>
             {openSections.appearance ? (
@@ -518,7 +519,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <Button
               variant="primary"
               size="sm"
@@ -531,7 +532,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               type="button"
               onClick={() => toggleSection('companies')}
               aria-expanded={Boolean(openSections.companies)}
-              className="min-h-[34px] px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#18181B] text-xs font-semibold text-zinc-700 dark:text-zinc-200 inline-flex items-center gap-1 cursor-pointer"
+              className="min-h-[44px] sm:min-h-[34px] px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#18181B] text-xs font-semibold text-zinc-700 dark:text-zinc-200 inline-flex items-center gap-1 cursor-pointer"
             >
               <span>{openSections.companies ? 'Minimizar' : 'Gerir'}</span>
               {openSections.companies ? (
@@ -629,7 +630,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <Button
               variant="primary"
               size="sm"
@@ -645,7 +646,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               type="button"
               onClick={() => toggleSection('backup')}
               aria-expanded={Boolean(openSections.backup)}
-              className="min-h-[34px] px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#18181B] text-xs font-semibold text-zinc-700 dark:text-zinc-200 inline-flex items-center gap-1 cursor-pointer"
+              className="min-h-[44px] sm:min-h-[34px] px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#18181B] text-xs font-semibold text-zinc-700 dark:text-zinc-200 inline-flex items-center gap-1 cursor-pointer"
             >
               <span>{openSections.backup ? 'Minimizar' : 'Mais opções'}</span>
               {openSections.backup ? (

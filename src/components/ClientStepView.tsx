@@ -120,7 +120,7 @@ export const ClientStepView: React.FC<ClientStepViewProps> = ({
   const clientsList = profile.clients || [];
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 py-6 space-y-5">
+    <div className="w-full max-w-5xl mx-auto px-4 py-6 space-y-5 overflow-x-hidden">
       <MicroWinStrip
         profile={profile}
         currentView="client"
@@ -178,7 +178,7 @@ export const ClientStepView: React.FC<ClientStepViewProps> = ({
               key={s.id}
               type="button"
               onClick={() => setMicroStep(s.id)}
-              className={`min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors duration-150 cursor-pointer whitespace-nowrap ${
+              className={`min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors duration-150 cursor-pointer whitespace-nowrap ${
                 microStep === s.id
                   ? 'bg-[#047857] text-white border-[#047857] dark:bg-[#10B981] dark:text-[#032217] dark:border-[#10B981]'
                   : 'bg-zinc-50 dark:bg-[#18181B] text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800'

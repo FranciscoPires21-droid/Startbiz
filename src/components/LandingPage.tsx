@@ -11,8 +11,8 @@ import {
   Lightbulb,
   LogIn,
   LogOut,
-  Menu,
   Monitor,
+  MoreVertical,
   Palette,
   Presentation,
   ShieldCheck,
@@ -154,15 +154,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   ];
 
   return (
-    <div className="w-full min-h-screen bg-[#090E14] text-white flex flex-col selection:bg-[#3EE984] selection:text-[#07130C]">
+    <div className="w-full min-h-screen bg-[#090E14] text-white flex flex-col overflow-x-hidden selection:bg-[#3EE984] selection:text-[#07130C]">
       {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-40 h-[72px] bg-[#090E14]/92 backdrop-blur-md border-b border-white/[0.07]">
-        <div className="max-w-[1380px] mx-auto h-full px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-8">
+      <header className="sticky top-0 z-40 h-14 md:h-[72px] bg-[#090E14]/95 backdrop-blur-md border-b border-white/[0.07]">
+        <div className="max-w-[1380px] mx-auto h-full px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3 md:gap-8">
           {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
             onClick={() => scrollToSection('hero-intro')}
-            className="shrink-0 cursor-pointer text-left"
+            className="min-h-[44px] flex items-center shrink-0 cursor-pointer text-left"
             aria-label="StartBiz"
           >
             <StartBizLogo size="md" theme="dark" showTagline={false} />
@@ -199,7 +199,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </nav>
 
           {/* Zone 3: Primary Actions */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {authUser ? (
               <>
                 <span className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/[0.06] border border-white/15 text-xs font-bold text-[#3EE984] whitespace-nowrap shrink-0">
@@ -210,7 +210,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   type="button"
                   data-testid="btn-header-continue-auth"
                   onClick={() => onContinueExisting?.()}
-                  className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#3EE984] hover:bg-[#32d976] text-[#07130C] text-sm font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[40px] px-4 sm:px-5 py-2 rounded-full bg-[#3EE984] hover:bg-[#32d976] text-[#07130C] text-xs sm:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   Retomar Conta
                 </button>
@@ -241,7 +241,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   type="button"
                   data-testid="btn-header-register"
                   onClick={handleCreateAccountAction}
-                  className="inline-flex items-center justify-center gap-1.5 px-5 sm:px-6 py-2.5 rounded-full bg-[#3EE984] hover:bg-[#32d976] text-[#07130C] text-sm font-bold transition-colors shadow-[0_4px_18px_rgba(62,233,132,0.25)] cursor-pointer whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[40px] px-4 sm:px-6 py-2 rounded-full bg-[#3EE984] hover:bg-[#32d976] text-[#07130C] text-xs sm:text-sm font-bold transition-colors shadow-[0_4px_18px_rgba(62,233,132,0.25)] cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <UserPlus className="w-4 h-4" />
                   <span>Criar Conta</span>
@@ -251,10 +251,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="md:hidden p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-              aria-label="Menu"
+              className="md:hidden min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-white/15 bg-white/[0.05] text-slate-200 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+              aria-label="Mais opções"
+              aria-expanded={mobileMenuOpen}
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <MoreVertical className="w-5 h-5" />}
             </button>
           </div>
         </div>
@@ -511,12 +512,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             {/* Primary CTA Row */}
-            <div className="pt-1 flex flex-wrap items-center gap-3">
+            <div className="pt-1 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
               {authUser ? (
                 <button
                   type="button"
                   onClick={onContinueExisting || onStartNewBusiness}
-                  className="min-h-[52px] px-7 py-3.5 rounded-full bg-[#3EE984] hover:bg-[#32d976] active:scale-[0.99] text-[#07130C] font-extrabold text-base shadow-[0_12px_32px_rgba(62,233,132,0.28)] transition-all duration-150 inline-flex items-center gap-2.5 cursor-pointer group whitespace-nowrap shrink-0"
+                  className="min-h-[52px] w-full sm:w-auto justify-center px-7 py-3.5 rounded-full bg-[#3EE984] hover:bg-[#32d976] active:scale-[0.99] text-[#07130C] font-extrabold text-base shadow-[0_12px_32px_rgba(62,233,132,0.28)] transition-all duration-150 inline-flex items-center gap-2.5 cursor-pointer group whitespace-nowrap shrink-0"
                 >
                   <span>Retomar Sessão (@{authUser.username})</span>
                   <ArrowRight className="w-5 h-5 stroke-[2.5] group-hover:translate-x-1 transition-transform shrink-0" />
@@ -527,7 +528,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     type="button"
                     data-testid="btn-hero-register"
                     onClick={handleCreateAccountAction}
-                    className="min-h-[52px] px-7 py-3.5 rounded-full bg-[#3EE984] hover:bg-[#32d976] active:scale-[0.99] text-[#07130C] font-extrabold text-base shadow-[0_12px_32px_rgba(62,233,132,0.28)] transition-all duration-150 inline-flex items-center gap-2.5 cursor-pointer group whitespace-nowrap shrink-0"
+                    className="min-h-[52px] w-full sm:w-auto justify-center px-7 py-3.5 rounded-full bg-[#3EE984] hover:bg-[#32d976] active:scale-[0.99] text-[#07130C] font-extrabold text-base shadow-[0_12px_32px_rgba(62,233,132,0.28)] transition-all duration-150 inline-flex items-center gap-2.5 cursor-pointer group whitespace-nowrap shrink-0"
                   >
                     <UserPlus className="w-5 h-5 shrink-0" />
                     <span>Criar Conta Nova</span>
@@ -538,7 +539,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     type="button"
                     data-testid="btn-hero-login"
                     onClick={handleSignInAction}
-                    className="min-h-[52px] px-6 py-3.5 rounded-full border border-white/25 hover:border-[#3EE984] bg-white/[0.06] hover:bg-white/[0.12] text-white font-extrabold text-sm sm:text-base transition-all duration-150 inline-flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
+                    className="min-h-[48px] sm:min-h-[52px] w-full sm:w-auto justify-center px-6 py-3 rounded-full border border-white/25 hover:border-[#3EE984] bg-white/[0.06] hover:bg-white/[0.12] text-white font-extrabold text-sm sm:text-base transition-all duration-150 inline-flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
                   >
                     <LogIn className="w-4 h-4 text-[#3EE984] shrink-0" />
                     <span>Iniciar Sessão</span>
@@ -550,7 +551,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 type="button"
                 data-testid="btn-start-kids-mode"
                 onClick={onStartKidsBusiness}
-                className="min-h-[52px] px-6 py-3.5 rounded-full bg-[#FACC15] hover:bg-[#eab308] active:scale-[0.99] text-[#091530] font-extrabold text-sm sm:text-base shadow-[0_10px_28px_rgba(250,204,21,0.25)] transition-all duration-150 inline-flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
+                className="min-h-[48px] sm:min-h-[52px] w-full sm:w-auto justify-center px-6 py-3 rounded-full bg-[#FACC15] hover:bg-[#eab308] active:scale-[0.99] text-[#091530] font-extrabold text-sm sm:text-base shadow-[0_10px_28px_rgba(250,204,21,0.25)] transition-all duration-150 inline-flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Sparkles className="w-4 h-4 shrink-0" />
                 <span>Iniciar Versão Kids</span>
@@ -560,7 +561,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 id="btn-start-your-own-business"
                 type="button"
                 onClick={onStartNewBusiness}
-                className="min-h-[48px] px-5 py-3 rounded-full border border-white/20 hover:border-[#3EE984] bg-white/[0.04] hover:bg-white/[0.08] text-sm font-semibold text-white inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                className="min-h-[48px] w-full sm:w-auto justify-center px-5 py-3 rounded-full border border-white/20 hover:border-[#3EE984] bg-white/[0.04] hover:bg-white/[0.08] text-sm font-semibold text-white inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Calendar className="w-4 h-4 text-[#3EE984] shrink-0" />
                 <span>
@@ -575,7 +576,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   type="button"
                   data-testid="btn-open-academy-landing"
                   onClick={onOpenAcademy}
-                  className="min-h-[48px] px-5 py-3 rounded-full border border-purple-400/60 hover:border-[#FACC15] bg-[#7C3AED]/85 hover:bg-[#6D28D9] text-sm font-bold text-white inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shadow-[0_8px_22px_rgba(124,58,237,0.3)]"
+                  className="min-h-[48px] w-full sm:w-auto justify-center px-5 py-3 rounded-full border border-purple-400/60 hover:border-[#FACC15] bg-[#7C3AED]/85 hover:bg-[#6D28D9] text-sm font-bold text-white inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shadow-[0_8px_22px_rgba(124,58,237,0.3)]"
                 >
                   <GraduationCap className="w-4 h-4 text-[#FACC15] shrink-0" />
                   <span>{strings.navAcademy}</span>

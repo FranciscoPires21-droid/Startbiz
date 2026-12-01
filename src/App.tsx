@@ -49,6 +49,7 @@ import { LandingPage } from './components/LandingPage';
 import { ToastBanner, WorkspaceViewSkeleton } from './components/ui';
 import { useToast } from './hooks/useToast';
 import { useAuthSync } from './hooks/useAuthSync';
+import { useIsMobileViewport } from './hooks/useIsMobileViewport';
 import type { WorkspaceViewId } from './components/WorkspaceShell';
 import { CompanyArchetype } from './data/companyOptions';
 import { AREA_TEMPLATES } from './data/brandTemplates';
@@ -270,6 +271,8 @@ export default function App() {
   const [settings, setSettings] = useState<AppSettings>(loadAppSettings);
   const [currentView, setCurrentView] = useState<AppView>('intro');
   const [isEditingCalendar, setIsEditingCalendar] = useState<boolean>(false);
+  const [autoOpenCalendarGenerator, setAutoOpenCalendarGenerator] =
+    useState<boolean>(false);
   const [isCompanySwitcherOpen, setIsCompanySwitcherOpen] = useState<boolean>(false);
   const [pendingDeleteCompany, setPendingDeleteCompany] =
     useState<CompanyProfile | null>(null);
@@ -327,7 +330,7 @@ export default function App() {
     workspace.companies[0];
 
   const strings = t(settings.language);
-  const isMobile = settings.deviceMode === 'mobile';
+  const isMobile = useIsMobileViewport(settings.deviceMode);
 
   // Isolar localStorage de visitante quando uma conta está autenticada
   useEffect(() => {
@@ -1500,6 +1503,7 @@ export default function App() {
     : '';
 
   const handleShellNavigate = (target: WorkspaceViewId) => {
+    setAutoOpenCalendarGenerator(false);
     if (target === 'calendar_builder') {
       setIsEditingCalendar(Boolean(activeProfile.isCalendarCompleted));
     }
@@ -1565,6 +1569,7 @@ export default function App() {
               experienceMode={settings.experienceMode}
               onConfirmCalendar={handleConfirmCalendar}
               onBackToLanding={() => {
+                setAutoOpenCalendarGenerator(false);
                 if (isEditingCalendar && activeProfile.isCalendarCompleted) {
                   setIsEditingCalendar(false);
                   setCurrentView('home');
@@ -1573,6 +1578,8 @@ export default function App() {
                 }
               }}
               isEditingExisting={isEditingCalendar}
+              autoOpenGenerator={autoOpenCalendarGenerator}
+              onConsumeAutoOpenGenerator={() => setAutoOpenCalendarGenerator(false)}
             />
           )}
 
@@ -1588,8 +1595,15 @@ export default function App() {
               experienceMode={settings.experienceMode}
               onOpenCalendarTask={handleOpenCalendarTask}
               onEditCalendar={() => {
+                setAutoOpenCalendarGenerator(false);
                 setIsEditingCalendar(true);
                 setCurrentView('calendar_builder');
+              }}
+              onGenerateCalendar={() => {
+                setIsEditingCalendar(Boolean(activeProfile.isCalendarCompleted));
+                setAutoOpenCalendarGenerator(true);
+                setCurrentView('calendar_builder');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               onUpdateCalendarBlocks={handleUpdateCalendarBlocks}
               onOpenCompanySwitcher={() => setIsCompanySwitcherOpen(true)}
@@ -1698,7 +1712,7 @@ export default function App() {
 
           {/* Áreas da Empresa (abertas pelos blocos do calendário e atalhos do Centro de Comando) */}
           {isToolView && (
-            <div className={isMobile ? 'max-w-md mx-auto w-full px-2 pt-2' : ''}>
+            <div className={isMobile ? 'max-w-md mx-auto w-full overflow-x-hidden' : ''}>
               {currentView === 'idea' && (
                 <IdeaStepView
                   key={activeProfile.id}

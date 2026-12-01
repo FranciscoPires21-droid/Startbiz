@@ -143,7 +143,7 @@ Gerado via StartBiz — Da ideia ao negócio.
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 py-6 space-y-6">
+    <div className="w-full max-w-5xl mx-auto px-4 py-6 space-y-6 overflow-x-hidden">
       {/* Cabeçalho limpo */}
       <div className="print:hidden bg-white dark:bg-[#0D1B3A] rounded-2xl border border-slate-200 dark:border-[#1E3461] p-5 shadow-xs flex items-start gap-4">
         <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-[#102247] border border-blue-100 dark:border-[#1E3461] text-blue-600 dark:text-cyan-400 flex items-center justify-center shrink-0">

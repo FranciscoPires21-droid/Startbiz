@@ -2,6 +2,7 @@ import React from 'react';
 import { Monitor, Calendar, MousePointerClick, Download } from 'lucide-react';
 import { AppLanguage, DeviceMode } from '../types';
 import { t } from '../i18n/translations';
+import { useIsMobileViewport } from '../hooks/useIsMobileViewport';
 
 interface TutorialViewProps {
   language: AppLanguage;
@@ -15,12 +16,12 @@ export const TutorialView: React.FC<TutorialViewProps> = ({
   deviceMode,
 }) => {
   const strings = t(language);
-  const isMobile = deviceMode === 'mobile';
+  const isMobile = useIsMobileViewport(deviceMode);
 
   return (
     <div
-      className={`w-full mx-auto px-4 py-6 space-y-6 ${
-        isMobile ? 'max-w-md' : 'max-w-4xl sm:px-6 lg:px-8 py-8'
+      className={`w-full mx-auto px-4 py-6 space-y-6 overflow-x-hidden ${
+        isMobile ? 'max-w-md pb-24' : 'max-w-4xl sm:px-6 lg:px-8 py-8'
       }`}
     >
       <div>
